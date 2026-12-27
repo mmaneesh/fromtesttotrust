@@ -8,306 +8,238 @@ interface Props {
 const { systemId } = Astro.props;
 ---
 
-<div class="system-illustration" aria-hidden="true">
-  {
-    systemId === 'multi-agent-sdlc' && (
-      <svg viewBox="0 0 360 156" preserveAspectRatio="xMidYMid meet">
+{
+  systemId === 'multi-agent-sdlc' && (
+    <svg viewBox="0 0 360 156" preserveAspectRatio="xMidYMid meet">
+      <path
+        class="line"
+        d="M27 78H89L124 40L159 78L195 40L230 78L265 40L300 78H334"
+      />
+      <path class="accent" d="M87 78H124M159 78H195M230 78H265" />
+      <>
+        <circle class="dot" cx="27" cy="78" r="5" />
+        <circle class="dot" cx="124" cy="40" r="5" />
+        <circle class="dot" cx="195" cy="40" r="5" />
+        <circle class="dot" cx="265" cy="40" r="5" />
+        <circle class="dot" cx="334" cy="78" r="5" />
+      </>
+      <path class="check" d="M122 26L127 31L137 18M263 26L268 31L278 18" />
+      <>
+        <text class="label" x="15" y="126">
+          IN
+        </text>
+        <text class="label" x="107" y="18">
+          GATE
+        </text>
+        <text class="label" x="247" y="18">
+          GATE
+        </text>
+        <text class="label" x="305" y="126">
+          OUT
+        </text>
+      </>
+    </svg>
+  )
+}
+{
+  systemId === 'litellm-gateway' && (
+    <svg viewBox="0 0 360 156" preserveAspectRatio="xMidYMid meet">
+      <path
+        class="line"
+        d="M26 78H94M126 78H182M214 38H300M214 78H300M214 118H300"
+      />
+      <path
+        class="accent"
+        d="M94 78L126 38L158 78M126 78H158M94 78L126 118L158 78M182 78L214 38M182 78H214M182 78L214 118"
+      />
+      <>
+        <circle class="dot" cx="26" cy="78" r="5" />
+        <circle class="dot" cx="126" cy="38" r="5" />
+        <circle class="dot" cx="126" cy="78" r="5" />
+        <circle class="dot" cx="126" cy="118" r="5" />
+        <circle class="dot" cx="214" cy="38" r="5" />
+        <circle class="dot" cx="214" cy="78" r="5" />
+        <circle class="dot" cx="214" cy="118" r="5" />
+      </>
+      <>
+        <text class="label" x="14" y="67">
+          REQUEST
+        </text>
+        <text class="label" x="112" y="26">
+          ROUTE
+        </text>
+        <text class="label" x="280" y="27">
+          FAST
+        </text>
+        <text class="label" x="272" y="142">
+          FALLBACK
+        </text>
+      </>
+    </svg>
+  )
+}
+{
+  systemId === 'office-hours-agent' && (
+    <svg viewBox="0 0 360 156" preserveAspectRatio="xMidYMid meet">
+      <>
+        <rect class="outline" x="20" y="22" width="84" height="32" rx="2" />
+        <rect class="outline" x="20" y="62" width="84" height="32" rx="2" />
+        <rect class="outline" x="20" y="102" width="84" height="32" rx="2" />
+        <path
+          class="muted"
+          d="M32 34H92M32 44H92M32 74H92M32 84H92M32 114H92M32 124H92"
+        />
+      </>
+      <path class="accent" d="M104 38L182 76M104 78H182M104 118L182 80" />
+      <path class="accent" d="M192 78H248" />
+      <>
+        <circle class="dot" cx="104" cy="38" r="3.5" />
+        <circle class="dot" cx="104" cy="78" r="3.5" />
+        <circle class="dot" cx="104" cy="118" r="3.5" />
+        <circle class="dot" cx="186" cy="78" r="6.5" />
+      </>
+      <rect class="outline" x="250" y="36" width="90" height="84" rx="2" />
+      <path class="line" d="M262 54H328M262 72H328M262 90H328M262 108H306" />
+      <>
+        <text class="label" x="20" y="15">
+          SESSIONS
+        </text>
+        <text class="label" x="158" y="150">
+          INDEXED
+        </text>
+        <text class="label" x="250" y="28">
+          ANSWER
+        </text>
+      </>
+    </svg>
+  )
+}
+{
+  systemId === 'shared-skills-platform' && (
+    <svg viewBox="0 0 360 156" preserveAspectRatio="xMidYMid meet">
+      <>
+        <rect class="outline" x="42" y="49" width="72" height="52" rx="2" />
+        <rect class="outline" x="144" y="49" width="72" height="52" rx="2" />
+        <rect class="outline" x="246" y="49" width="72" height="52" rx="2" />
+      </>
+      <>
+        <path class="accent" d="M114 75H144M216 75H246" />
         <path
           class="line"
-          d="M27 78H89L124 40L159 78L195 40L230 78L265 40L300 78H334"
+          d="M60 66H96M60 84H83M162 66H198M162 84H186M264 66H300M264 84H287"
         />
-        <path class="accent" d="M87 78H124M159 78H195M230 78H265" />
-        <>
-          <circle class="dot" cx="27" cy="78" r="5" />
-          <circle class="dot" cx="124" cy="40" r="5" />
-          <circle class="dot" cx="195" cy="40" r="5" />
-          <circle class="dot" cx="265" cy="40" r="5" />
-          <circle class="dot" cx="334" cy="78" r="5" />
-        </>
-        <path class="check" d="M122 26L127 31L137 18M263 26L268 31L278 18" />
-        <>
-          <text class="label" x="15" y="126">
-            IN
-          </text>
-          <text class="label" x="107" y="18">
-            GATE
-          </text>
-          <text class="label" x="247" y="18">
-            GATE
-          </text>
-          <text class="label" x="305" y="126">
-            OUT
-          </text>
-        </>
-      </svg>
-    )
-  }
-  {
-    systemId === 'litellm-gateway' && (
-      <svg viewBox="0 0 360 156" preserveAspectRatio="xMidYMid meet">
-        <path
-          class="line"
-          d="M26 78H94M126 78H182M214 38H300M214 78H300M214 118H300"
-        />
-        <path
-          class="accent"
-          d="M94 78L126 38L158 78M126 78H158M94 78L126 118L158 78M182 78L214 38M182 78H214M182 78L214 118"
-        />
-        <>
-          <circle class="dot" cx="26" cy="78" r="5" />
-          <circle class="dot" cx="126" cy="38" r="5" />
-          <circle class="dot" cx="126" cy="78" r="5" />
-          <circle class="dot" cx="126" cy="118" r="5" />
-          <circle class="dot" cx="214" cy="38" r="5" />
-          <circle class="dot" cx="214" cy="78" r="5" />
-          <circle class="dot" cx="214" cy="118" r="5" />
-        </>
-        <>
-          <text class="label" x="14" y="67">
-            REQUEST
-          </text>
-          <text class="label" x="112" y="26">
-            ROUTE
-          </text>
-          <text class="label" x="280" y="27">
-            FAST
-          </text>
-          <text class="label" x="272" y="142">
-            FALLBACK
-          </text>
-        </>
-      </svg>
-    )
-  }
-  {
-    systemId === 'office-hours-agent' && (
-      <svg viewBox="0 0 360 156" preserveAspectRatio="xMidYMid meet">
-        <>
-          <rect class="outline" x="20" y="22" width="84" height="32" rx="2" />
-          <rect class="outline" x="20" y="62" width="84" height="32" rx="2" />
-          <rect class="outline" x="20" y="102" width="84" height="32" rx="2" />
-          <path
-            class="muted"
-            d="M32 34H92M32 44H92M32 74H92M32 84H92M32 114H92M32 124H92"
-          />
-        </>
-        <path class="accent" d="M104 38L182 76M104 78H182M104 118L182 80" />
-        <path class="accent" d="M192 78H248" />
-        <>
-          <circle class="dot" cx="104" cy="38" r="3.5" />
-          <circle class="dot" cx="104" cy="78" r="3.5" />
-          <circle class="dot" cx="104" cy="118" r="3.5" />
-          <circle class="dot" cx="186" cy="78" r="6.5" />
-        </>
-        <rect class="outline" x="250" y="36" width="90" height="84" rx="2" />
-        <path class="line" d="M262 54H328M262 72H328M262 90H328M262 108H306" />
-        <>
-          <text class="label" x="20" y="15">
-            SESSIONS
-          </text>
-          <text class="label" x="158" y="150">
-            INDEXED
-          </text>
-          <text class="label" x="250" y="28">
-            ANSWER
-          </text>
-        </>
-      </svg>
-    )
-  }
-  {
-    systemId === 'shared-skills-platform' && (
-      <svg viewBox="0 0 360 156" preserveAspectRatio="xMidYMid meet">
-        <>
-          <rect class="outline" x="42" y="49" width="72" height="52" rx="2" />
-          <rect class="outline" x="144" y="49" width="72" height="52" rx="2" />
-          <rect class="outline" x="246" y="49" width="72" height="52" rx="2" />
-        </>
-        <>
-          <path class="accent" d="M114 75H144M216 75H246" />
-          <path
-            class="line"
-            d="M60 66H96M60 84H83M162 66H198M162 84H186M264 66H300M264 84H287"
-          />
-        </>
-        <>
-          <circle class="dot" cx="78" cy="75" r="5" />
-          <circle class="dot" cx="180" cy="75" r="5" />
-          <circle class="dot" cx="282" cy="75" r="5" />
-        </>
-        <>
-          <text class="label" x="54" y="36">
-            CREATE
-          </text>
-          <text class="label" x="157" y="36">
-            PUBLISH
-          </text>
-          <text class="label" x="263" y="36">
-            INVOKE
-          </text>
-        </>
-      </svg>
-    )
-  }
-  {
-    systemId === 'support-intake-agent' && (
-      <svg viewBox="0 0 360 156" preserveAspectRatio="xMidYMid meet">
-        <path class="muted" d="M28 38H102M28 78H102M28 118H102" />
-        <path
-          class="accent"
-          d="M102 38L160 78M102 78H160M102 118L160 78M160 78H248"
-        />
-        <rect class="outline" x="248" y="52" width="76" height="52" rx="2" />
-        <path class="line" d="M268 70H304M268 86H290" />
-        <>
-          <circle class="dot" cx="28" cy="38" r="5" />
-          <circle class="dot" cx="28" cy="78" r="5" />
-          <circle class="dot" cx="28" cy="118" r="5" />
-          <circle class="dot" cx="160" cy="78" r="6" />
-          <circle class="dot" cx="286" cy="78" r="5" />
-        </>
-        <path class="check" d="M274 42L279 47L289 34" />
-        <>
-          <text class="label" x="15" y="22">
-            REQUESTS
-          </text>
-          <text class="label" x="137" y="61">
-            TRIAGE
-          </text>
-          <text class="label" x="261" y="124">
-            ROUTE
-          </text>
-        </>
-      </svg>
-    )
-  }
-  {
-    systemId === 'defect-triaging-agent' && (
-      <svg viewBox="0 0 360 156" preserveAspectRatio="xMidYMid meet">
-        <rect class="outline" x="28" y="42" width="94" height="72" rx="2" />
-        <rect class="outline" x="36" y="33" width="94" height="72" rx="2" />
-        <rect class="outline" x="44" y="24" width="94" height="72" rx="2" />
-        <path class="muted" d="M58 45H118M58 57H110M58 69H120" />
-        <circle class="dot" cx="66" cy="87" r="4" />
-        <path class="accent" d="M78 87H112" />
-        <circle class="dot" cx="191" cy="48" r="5" />
-        <circle class="dot" cx="215" cy="48" r="5" />
-        <circle class="dot" cx="239" cy="48" r="5" />
-        <path class="line" d="M257 48H320" />
-        <path
-          class="accent"
-          d="M172 111L196 96L216 104L238 80L262 88L286 61L320 70"
-        />
-        <text class="label" x="44" y="17">
-          REPORT HISTORY
+      </>
+      <>
+        <circle class="dot" cx="78" cy="75" r="5" />
+        <circle class="dot" cx="180" cy="75" r="5" />
+        <circle class="dot" cx="282" cy="75" r="5" />
+      </>
+      <>
+        <text class="label" x="54" y="36">
+          CREATE
         </text>
-        <text class="label" x="172" y="33">
-          ERROR CLUSTER
+        <text class="label" x="157" y="36">
+          PUBLISH
         </text>
-        <text class="label" x="44" y="137">
-          RETRY EVENT
+        <text class="label" x="263" y="36">
+          INVOKE
         </text>
-        <text class="label" x="250" y="137">
-          SLOWDOWN
+      </>
+    </svg>
+  )
+}
+{
+  systemId === 'support-intake-agent' && (
+    <svg viewBox="0 0 360 156" preserveAspectRatio="xMidYMid meet">
+      <path class="muted" d="M28 38H102M28 78H102M28 118H102" />
+      <path
+        class="accent"
+        d="M102 38L160 78M102 78H160M102 118L160 78M160 78H248"
+      />
+      <rect class="outline" x="248" y="52" width="76" height="52" rx="2" />
+      <path class="line" d="M268 70H304M268 86H290" />
+      <>
+        <circle class="dot" cx="28" cy="38" r="5" />
+        <circle class="dot" cx="28" cy="78" r="5" />
+        <circle class="dot" cx="28" cy="118" r="5" />
+        <circle class="dot" cx="160" cy="78" r="6" />
+        <circle class="dot" cx="286" cy="78" r="5" />
+      </>
+      <path class="check" d="M274 42L279 47L289 34" />
+      <>
+        <text class="label" x="15" y="22">
+          REQUESTS
         </text>
-      </svg>
-    )
-  }
-  {
-    systemId === 'brand-unification-skill' && (
-      <svg viewBox="0 0 360 156" preserveAspectRatio="xMidYMid meet">
-        <rect class="outline" x="34" y="32" width="86" height="64" rx="2" />
-        <rect class="outline" x="82" y="60" width="86" height="64" rx="2" />
-        <rect class="outline" x="130" y="18" width="86" height="64" rx="2" />
-        <path class="muted" d="M44 50H104M92 78H152M140 36H200" />
-        <path
-          class="accent"
-          d="M224 20V136M204 48H244M204 78H244M204 108H244"
-        />
-        <path class="line" d="M244 78H320M264 58H320M264 98H320" />
-        <rect class="outline" x="264" y="48" width="60" height="60" rx="2" />
-        <>
-          <circle class="dot" cx="224" cy="48" r="5" />
-          <circle class="dot" cx="224" cy="78" r="6" />
-          <circle class="dot" cx="224" cy="108" r="5" />
-          <circle class="dot" cx="294" cy="78" r="5" />
-        </>
-        <path class="check" d="M276 38L281 43L291 30" />
-        <>
-          <text class="label" x="42" y="20">
-            INPUTS
-          </text>
-          <text class="label" x="201" y="151">
-            ALIGN
-          </text>
-          <text class="label" x="270" y="128">
-            SYSTEM
-          </text>
-        </>
-      </svg>
-    )
-  }
-</div>
-
-<style>
-  .system-illustration {
-    --image-background: #eadfce;
-    --image-ink: #40362e;
-    --image-accent: #9f4938;
-    --image-check: #047857;
-    height: 196px;
-    padding: 6px 8px;
-    overflow: hidden;
-    background: var(--image-background);
-  }
-
-  :global(:root[data-theme='light']) .system-illustration {
-    --image-background: #3a302a;
-    --image-ink: #eadfd2;
-    --image-accent: #e48768;
-    --image-check: #5ebb8d;
-  }
-
-  svg {
-    display: block;
-    width: 100%;
-    height: 100%;
-  }
-  .line,
-  .outline {
-    fill: none;
-    stroke: var(--image-ink);
-    stroke-width: 1.55;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-  }
-  .muted {
-    fill: none;
-    stroke: var(--image-ink);
-    stroke-width: 1.15;
-    opacity: 0.7;
-  }
-  .accent {
-    fill: none;
-    stroke: var(--image-accent);
-    stroke-width: 2.2;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-  }
-  .dot {
-    fill: var(--image-accent);
-  }
-  .check {
-    fill: none;
-    stroke: var(--image-check);
-    stroke-width: 2.2;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-  }
-  .label {
-    fill: var(--image-ink);
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 9px;
-    letter-spacing: 0.13em;
-  }
-</style>
+        <text class="label" x="137" y="61">
+          TRIAGE
+        </text>
+        <text class="label" x="261" y="124">
+          ROUTE
+        </text>
+      </>
+    </svg>
+  )
+}
+{
+  systemId === 'defect-triaging-agent' && (
+    <svg viewBox="0 0 360 156" preserveAspectRatio="xMidYMid meet">
+      <rect class="outline" x="28" y="42" width="94" height="72" rx="2" />
+      <rect class="outline" x="36" y="33" width="94" height="72" rx="2" />
+      <rect class="outline" x="44" y="24" width="94" height="72" rx="2" />
+      <path class="muted" d="M58 45H118M58 57H110M58 69H120" />
+      <circle class="dot" cx="66" cy="87" r="4" />
+      <path class="accent" d="M78 87H112" />
+      <circle class="dot" cx="191" cy="48" r="5" />
+      <circle class="dot" cx="215" cy="48" r="5" />
+      <circle class="dot" cx="239" cy="48" r="5" />
+      <path class="line" d="M257 48H320" />
+      <path
+        class="accent"
+        d="M172 111L196 96L216 104L238 80L262 88L286 61L320 70"
+      />
+      <text class="label" x="44" y="17">
+        REPORT HISTORY
+      </text>
+      <text class="label" x="172" y="33">
+        ERROR CLUSTER
+      </text>
+      <text class="label" x="44" y="137">
+        RETRY EVENT
+      </text>
+      <text class="label" x="250" y="137">
+        SLOWDOWN
+      </text>
+    </svg>
+  )
+}
+{
+  systemId === 'brand-unification-skill' && (
+    <svg viewBox="0 0 360 156" preserveAspectRatio="xMidYMid meet">
+      <rect class="outline" x="34" y="32" width="86" height="64" rx="2" />
+      <rect class="outline" x="82" y="60" width="86" height="64" rx="2" />
+      <rect class="outline" x="130" y="18" width="86" height="64" rx="2" />
+      <path class="muted" d="M44 50H104M92 78H152M140 36H200" />
+      <path class="accent" d="M224 20V136M204 48H244M204 78H244M204 108H244" />
+      <path class="line" d="M244 78H320M264 58H320M264 98H320" />
+      <rect class="outline" x="264" y="48" width="60" height="60" rx="2" />
+      <>
+        <circle class="dot" cx="224" cy="48" r="5" />
+        <circle class="dot" cx="224" cy="78" r="6" />
+        <circle class="dot" cx="224" cy="108" r="5" />
+        <circle class="dot" cx="294" cy="78" r="5" />
+      </>
+      <path class="check" d="M276 38L281 43L291 30" />
+      <>
+        <text class="label" x="42" y="20">
+          INPUTS
+        </text>
+        <text class="label" x="201" y="151">
+          ALIGN
+        </text>
+        <text class="label" x="270" y="128">
+          SYSTEM
+        </text>
+      </>
+    </svg>
+  )
+}

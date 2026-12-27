@@ -24,3 +24,6 @@ pnpm-debug.log*
 # Local design notes and tooling state
 .impeccable/
 PRODUCT.md
+
+# Local AI tool settings
+.claude/

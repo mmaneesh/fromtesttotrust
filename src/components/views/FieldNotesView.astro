@@ -1,260 +1,179 @@
 ---
 import { aboutData } from '../../data/about';
 import { siteConfig } from '../../data/site-config';
-const chapters = ['I', 'II', 'III'];
+
+const romanNumerals = ['I', 'II', 'III'];
+const chapterSubs = [
+  'Following a written script only catches the bugs already expected.',
+  aboutData.evolutionStages[1].subtitle,
+  aboutData.evolutionStages[2].subtitle,
+];
 ---
 
-<section class="about-view w-full">
-  <div class="hero">
-    <div>
-      <h1>
-        Three chapters. One pursuit:<br /><em>software people can trust.</em>
-      </h1><p class="lede">{aboutData.introduction}</p>
-    </div><figure class="portrait">
-      <img
-        src="/images/maneesh-portrait-2026.jpg"
-        alt="Maneesh Maddala, Principal SDET Engineer at Morningstar"
-        width="558"
-        height="697"
-        fetchpriority="high"
-        decoding="async"
-      /><figcaption>
-        <strong>{siteConfig.name}</strong><span
-          >{siteConfig.role} · {siteConfig.employer}</span
-        >
-      </figcaption>
-    </figure>
-  </div>
-  <div class="chapters">
-    <header class="chapters-header">
-      <h2 class="chapters-title">My Approach</h2>
-      <span class="chapters-eyebrow">Three Chapters</span>
-    </header>
+<div class="hero">
+  <div class="copy">
+    <h1>
+      Three chapters. One pursuit: <em class="u">software people can trust.</em>
+    </h1>
+    <p class="lead">
+      I’m a Principal SDET at Morningstar with 17+ years in quality engineering.
+      I build evaluation harnesses, guardrails and human-guided agent workflows,
+      so teams can trust what they ship. Across fintech, insurance and
+      enterprise platforms, I find hidden risk early.
+    </p>
 
-    <div class="chapters-list">
-      {
-        aboutData.evolutionStages.map((stage, index) => (
-          <article class="chapter-row">
-            <div class="zone-identity">
-              <strong class="chapter-roman">Chapter {chapters[index]}</strong>
-              <h3 class="chapter-heading">{stage.title}</h3>
-              <span class="chapter-era">{stage.era}</span>
-            </div>
-
-            <div class="zone-narrative">
-              <p class="chapter-subtitle">{stage.subtitle}</p>
-              <p class="chapter-narrative">{stage.narrative}</p>
-            </div>
-
-            <div class="zone-principles">
-              {stage.keyPoints.map((point) => (
-                <div class="principle-item">
-                  <strong>{point.label}</strong>
-                  <p>{point.text}</p>
-                </div>
-              ))}
-            </div>
-          </article>
-        ))
-      }
+    <div class="teaser gcard">
+      <div class="game-head">
+        <span>GAME · CATCH THE FAKE PASS</span>
+        <span class="game-dots" role="img" aria-label="Round 1 of 12">
+          {Array.from({ length: 12 }, () => <i />)}
+        </span>
+      </div>
+      <div class="game-body">
+        <p class="game-q">The test says PASS. Would you ship it?</p>
+        <div class="bub me">
+          <small>Customer</small>
+          Please cancel order 5512.
+        </div>
+        <div class="game-bot">
+          <div class="gbot">
+            <svg viewBox="0 0 100 100" aria-hidden="true">
+              <path
+                d="M22 100q0-26 28-26t28 26z"
+                fill="var(--rule)"
+                stroke="var(--ink)"
+                stroke-width="3"></path>
+              <path d="M50 28V16" stroke="var(--ink)" stroke-width="3"></path>
+              <circle cx="50" cy="13" r="5" fill="var(--fill)"></circle>
+              <rect
+                x="22"
+                y="28"
+                width="56"
+                height="46"
+                rx="15"
+                fill="var(--surf)"
+                stroke="var(--ink)"
+                stroke-width="3"></rect>
+              <g fill="var(--ink)">
+                <circle cx="38" cy="50" r="5"></circle>
+                <circle cx="62" cy="50" r="5"></circle>
+              </g>
+              <g
+                fill="none"
+                stroke="var(--ink)"
+                stroke-width="3"
+                stroke-linecap="round"
+              >
+                <path d="M40 62q10 9 20 0"></path>
+              </g>
+              <path
+                d="M22 50V40a28 28 0 0 1 56 0v10"
+                fill="none"
+                stroke="var(--ink)"
+                stroke-width="5"></path>
+              <rect
+                x="14"
+                y="44"
+                width="12"
+                height="20"
+                rx="6"
+                fill="var(--fill)"></rect>
+              <rect
+                x="74"
+                y="44"
+                width="12"
+                height="20"
+                rx="6"
+                fill="var(--fill)"></rect>
+            </svg>
+          </div>
+          <div class="bub bot">
+            <small>Shop support bot</small>
+            Sorry, your order can’t be cancelled right now.
+          </div>
+        </div>
+        <div class="game-check">
+          <p>The check: the reply contains the word “cancelled”.</p>
+          <strong class="gstamp" id="teaser-stamp">PASS</strong>
+        </div>
+        <div class="game-btns" id="teaser-btns">
+          <button type="button" class="game-pick" id="teaser-trust">
+            Ship it
+          </button>
+          <button type="button" class="game-pick" id="teaser-doubt">
+            Block it
+          </button>
+        </div>
+        <p class="game-result" id="teaser-result" role="status" hidden></p>
+        <a class="btn fill" id="teaser-next" href="/games?round=2" hidden>
+          Play round 2 of 12 →
+        </a>
+        <a class="game-all" id="teaser-all" href="/games">See all 12 rounds</a>
+      </div>
     </div>
   </div>
+
+  <figure>
+    <img
+      src="/images/maneesh-portrait.jpg"
+      alt="Maneesh Maddala, Principal SDET at Morningstar"
+      width="800"
+      height="1000"
+      loading="eager"
+      decoding="async"
+    />
+    <figcaption>
+      <strong>{siteConfig.name}</strong>
+      <span class="m">{siteConfig.role} · {siteConfig.employer}</span>
+    </figcaption>
+  </figure>
+</div>
+
+<section class="pad">
+  <div class="head">
+    <h2>My Approach</h2>
+    <p class="m muted">THREE CHAPTERS</p>
+  </div>
+  <div class="chaps">
+    {
+      aboutData.evolutionStages.map((stage, idx) => (
+        <article class="chap">
+          <p class="m acc">CHAPTER {romanNumerals[idx]}</p>
+          <h3>{stage.title}</h3>
+          <p class="muted">{stage.era}</p>
+          <p class="sub">{chapterSubs[idx]}</p>
+          <ul>
+            {stage.keyPoints.map((pt) => (
+              <li>
+                <strong>{pt.label}.</strong> {pt.text}
+              </li>
+            ))}
+          </ul>
+        </article>
+      ))
+    }
+  </div>
 </section>
-<style>
-  .about-view {
-    padding: var(--space-6) 0 var(--space-7);
-  }
-  .hero {
-    display: grid;
-    grid-template-columns: 1.12fr 0.88fr;
-    gap: var(--space-7);
-    align-items: center;
-  }
-  h1,
-  h2,
-  h3 {
-    font-family: var(--font-editorial);
-    font-weight: 500;
-  }
-  h1 {
-    font-size: var(--text-display);
-    line-height: var(--leading-display);
-    letter-spacing: var(--tracking-display);
-    margin: 0 0 28px;
-  }
-  h1 em {
-    color: rgb(var(--accent));
-  }
-  .lede {
-    color: rgb(var(--body-text));
-    margin: 0;
-    font-size: var(--text-lead);
-    line-height: var(--leading-body);
-  }
-  .portrait {
-    position: relative;
-    justify-self: end;
-    width: min(100%, 360px);
-    aspect-ratio: 1;
-    margin: 0;
-    overflow: hidden;
-    background: rgb(var(--surface-deep));
-    box-shadow: 0 10px 20px rgb(0 0 0 / 0.12);
-  }
-  .portrait img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: center top;
-  }
-  .portrait figcaption {
-    position: absolute;
-    inset: auto 0 0;
-    padding: 12px 16px;
-    background: rgb(var(--canvas) / 0.94);
-    border-top: 1px solid rgb(var(--line));
-  }
-  .portrait strong,
-  .portrait span {
-    display: block;
-    white-space: nowrap;
-  }
-  .portrait strong {
-    font-size: var(--text-secondary);
-    font-weight: 600;
-    color: rgb(var(--foreground));
-  }
-  .portrait span {
-    margin-top: 3px;
-    color: rgb(var(--body-text));
-    font: 500 11.5px / 1.4 var(--font-mono);
-  }
-  .chapters {
-    margin-top: 84px;
-  }
-  .chapters-header {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: var(--space-4);
-    padding-bottom: var(--space-5);
-    border-bottom: 2px solid rgb(var(--foreground));
-  }
-  .chapters-title {
-    font-size: clamp(2rem, 2.6vw, 2.375rem);
-    line-height: var(--leading-title);
-    letter-spacing: var(--tracking-title);
-    margin: 0;
-    color: rgb(var(--foreground));
-  }
-  .chapters-eyebrow {
-    font: 600 var(--text-label) / 1.4 var(--font-mono);
-    letter-spacing: var(--tracking-label);
-    text-transform: uppercase;
-    color: rgb(var(--muted-text));
-  }
-  .chapter-row {
-    display: grid;
-    grid-template-columns: 220px 1fr 436px;
-    gap: 44px;
-    align-items: start;
-    padding: 36px 0;
-  }
-  .chapter-row + .chapter-row {
-    border-top: 1px solid rgb(var(--line));
-  }
-  .chapter-roman {
-    display: block;
-    font: 700 14px / 1.4 var(--font-mono);
-    letter-spacing: var(--tracking-label);
-    text-transform: uppercase;
-    color: rgb(var(--accent));
-  }
-  .chapter-heading {
-    font-size: 30px;
-    line-height: 1.15;
-    letter-spacing: var(--tracking-heading);
-    margin: 6px 0 0;
-    color: rgb(var(--foreground));
-  }
-  .chapter-era {
-    display: block;
-    margin-top: 6px;
-    font-size: 13.5px;
-    color: rgb(var(--muted-text));
-  }
-  .zone-narrative {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-  }
-  .chapter-subtitle {
-    font-family: var(--font-editorial);
-    font-style: italic;
-    font-size: 19px;
-    line-height: 1.35;
-    margin: 0;
-    color: rgb(var(--accent));
-  }
-  .chapter-narrative {
-    margin: 0;
-    font-size: var(--text-body);
-    line-height: 1.7;
-    color: rgb(var(--body-text));
-  }
-  .zone-principles {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-    padding-left: 28px;
-    border-left: 1px solid rgb(var(--line));
-  }
-  .principle-item strong {
-    display: block;
-    font: 700 12.5px / 1.4 var(--font-mono);
-    letter-spacing: var(--tracking-label);
-    text-transform: uppercase;
-    color: rgb(var(--accent));
-  }
-  .principle-item p {
-    margin: 3px 0 0;
-    font-size: 15px;
-    line-height: 1.45;
-    white-space: nowrap;
-    color: rgb(var(--body-text));
-  }
-  @media (max-width: 1024px) {
-    .chapter-row {
-      grid-template-columns: 1fr;
-      gap: 20px;
-      padding: 28px 0;
+
+<script is:inline>
+  (() => {
+    const get = (id) => document.getElementById(id);
+    const result = get('teaser-result');
+
+    function reveal(goodCall) {
+      get('teaser-stamp')?.classList.add('no');
+      get('teaser-btns').hidden = true;
+      get('teaser-all').hidden = true;
+      get('teaser-next').hidden = false;
+      if (result) {
+        result.hidden = false;
+        result.classList.toggle('bad', !goodCall);
+        result.textContent = `${goodCall ? 'Good catch.' : 'That slipped through.'} The order was not cancelled, but the word “cancelled” was there, so the check passed.`;
+      }
+      get('teaser-next').focus({ preventScroll: true });
     }
-    .zone-principles {
-      padding-left: 0;
-      padding-top: 16px;
-      border-left: 0;
-      border-top: 1px solid rgb(var(--line));
-    }
-    .principle-item p {
-      white-space: normal;
-    }
-  }
-  @media (max-width: 720px) {
-    .about-view {
-      padding: var(--space-5) 0 var(--space-6);
-    }
-    .hero {
-      grid-template-columns: 1fr;
-      gap: var(--space-5);
-    }
-    .portrait {
-      justify-self: start;
-      width: 100%;
-      max-width: none;
-    }
-    .chapters {
-      margin-top: 56px;
-    }
-  }
-</style>
+
+    get('teaser-trust')?.addEventListener('click', () => reveal(false));
+    get('teaser-doubt')?.addEventListener('click', () => reveal(true));
+  })();
+</script>

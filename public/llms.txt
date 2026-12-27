@@ -1,11 +1,11 @@
 # From Test to Trust — Maneesh Maddala
 
-> Personal engineering portfolio and architectural field notes of Maneesh Maddala, Principal SDET Engineer at Morningstar, Inc. (Chicago, IL), with 15+ years of experience across repeatable quality engineering, enterprise test automation, and trustworthy AI systems.
+> Personal engineering portfolio and architectural field notes of Maneesh Maddala, Principal SDET at Morningstar, Inc. (Chicago, IL), with 17+ years of experience across repeatable quality engineering, enterprise test automation, and trustworthy AI systems.
 
 ## Primary Sections
 
 - [About — Three Chapters of Quality Engineering](https://fromtesttotrust.com/): Evolution from exploratory domain testing to direct Playwright/Cypress engineering and production AI evaluation & guardrails.
-- [Experience](https://fromtesttotrust.com/experience): 15+ years of engineering leadership at Morningstar, Inc., CSG International, Creospan Inc., and Tata Consultancy Services.
+- [Experience](https://fromtesttotrust.com/experience): 17+ years of engineering leadership at Morningstar, Inc., CSG International, Creospan Inc., and Tata Consultancy Services.
 - [AI Systems](https://fromtesttotrust.com/ai-systems): Production AI architectures for multi-agent SDLC workflows, governed model routing, continuous evaluation, and automated defect triage.
 - [Insights](https://fromtesttotrust.com/insights): Conference talks, webinars, and technical articles on Playwright reliability, AI guardrails, API testing, and structured output formats.
 

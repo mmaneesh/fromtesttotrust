@@ -14,7 +14,7 @@ export interface SiteConfig {
 export const siteConfig: SiteConfig = {
   name: 'Maneesh Maddala',
   brandName: 'From Test to Trust',
-  role: 'Principal SDET Engineer',
+  role: 'Principal SDET',
   employer: 'Morningstar, Inc.',
   email: 'maneesh.maddala@gmail.com',
   socials: [

@@ -1,7 +1,5 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
-import Header from './Header.astro';
-import Footer from './Footer.astro';
+import SectionLayout from '../layouts/SectionLayout.astro';
 import AgentPipelineBrief from './AgentPipelineBrief.astro';
 import GatewayDiagrams from './GatewayDiagrams.astro';
 import SupportIntakeDiagram from './SupportIntakeDiagram.astro';
@@ -26,7 +24,6 @@ interface Props {
 
 const { system } = Astro.props;
 
-// Detailed system blueprints and implementation context
 const systemDetails: Record<
   string,
   {
@@ -119,36 +116,36 @@ const systemDetails: Record<
       {
         risk: 'Two people can still start the same skill on the same day.',
         mitigation:
-          'The workflow cannot prevent that, but it makes checking cheap: anyone can search the repo first, in GitHub or through the connector, before they build anything.',
+          'Before writing anything, the contributor flow searches the repository and the catalog so duplicate ideas are caught before they become duplicate skills.',
       },
       {
-        risk: 'When a skill from another team malfunctions, you need to know who to ask.',
+        risk: 'A skill that reads cleanly to a person can still fail a validator or sit in the wrong folder.',
         mitigation:
-          'Every skill is published with its author’s username attached, so a question or a bug goes straight to the person who wrote it.',
+          'A pull request runs automated validation across structure, metadata, and naming before any reviewer reads it.',
       },
       {
-        risk: 'A GitHub-based catalog could leave out everyone who does not work in GitHub.',
+        risk: 'Non-technical teams will not clone a GitHub repository just to find a prompt.',
         mitigation:
-          'The Claude Desktop connector gives them the same search and the same way to publish, from chat, so the repository is not developer-only.',
+          'Every merged skill is indexed into the shared catalog so anyone can search and invoke it from Claude Desktop without touching Git.',
       },
     ],
   },
   'defect-triaging-agent': {
     riskAnalysis: [
       {
-        risk: 'Sending dozens of full monocart-html reports to the model would waste context and make the analysis less reliable.',
+        risk: 'Raw Monocart HTML reports are megabytes of DOM and inline assets that overflow any context window.',
         mitigation:
-          'We parse each artifact first and pass the model only the compact, aggregated spec-level evidence it needs: attempt outcomes, final outcome, duration, timestamp, and sanitized error data.',
+          'The agent extracts only test outcomes, durations, retry traces, and error signatures into compact JSON before any LLM reasoning runs.',
       },
       {
-        risk: 'A test that passes after retry can look healthy in a final-result-only view even when it is unstable.',
+        risk: 'Comparing a single run against yesterday misses slow regressions and intermittent flakes.',
         mitigation:
-          'We retain the initial attempt and both retries, so the report separates flaky specs from specs that still fail after all retry attempts.',
+          'It pulls 1–50 historical runs from S3 so trend classification distinguishes new hard failures from chronic flakes and gradual slowdowns.',
       },
       {
-        risk: 'Complex tests can take longer than the rest of the suite and should not automatically become defects.',
+        risk: 'An automated triage tool that edits Jira or silences tests on its own would hide real bugs.',
         mitigation:
-          'We compare each spec with the suite baseline and its own daily history, then prioritize material slowdowns while keeping stable long-running specs as context.',
+          'The agent outputs a structured triage report for the engineer to act on rather than mutating tickets or test suites.',
       },
     ],
   },
@@ -207,10 +204,11 @@ const structuredData = [
 ];
 ---
 
-<BaseLayout
+<SectionLayout
   title={`${system.title} — AI System Brief | Maneesh Maddala`}
   description={description}
-  type="article"
+  structuredData={structuredData}
+  mainClass="pad doc"
 >
   <Fragment slot="head">
     <script
@@ -219,38 +217,35 @@ const structuredData = [
     />
   </Fragment>
 
-  <Header />
+  <a class="copy back" href="/ai-systems">← All AI systems</a>
+  <p class="m muted">AI system</p>
+  <h1>{system.title}</h1>
+  <p class="lead">{system.subtitle}</p>
 
-  <main
-    id="main-content"
-    class="flex-1 w-full max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 py-10 sm:py-14"
-  >
-    <div class="mb-8">
-      <a
-        href="/ai-systems"
-        class="inline-flex items-center gap-2 text-xs font-mono font-medium text-accent hover:text-foreground transition-colors"
-      >
-        <span>← Back to AI Systems</span>
-      </a>
-    </div>
+  <div class="diagrams">
+    {
+      system.workflow && (
+        <AgentPipelineBrief workflow={system.workflow} diagramsOnly />
+      )
+    }
+    {system.id === 'litellm-gateway' && <GatewayDiagrams />}
+    {system.id === 'support-intake-agent' && <SupportIntakeDiagram />}
+    {system.id === 'brand-unification-skill' && <BrandAuditDiagram />}
+    {system.id === 'shared-skills-platform' && <SkillsRepoDiagram />}
+    {system.id === 'office-hours-agent' && <OfficeHoursDiagram />}
+    {system.id === 'defect-triaging-agent' && <DefectTriageDiagram />}
+    <DiagramFlowHover />
+  </div>
 
-    <article class="pb-14">
-      <header class="mb-10 pb-8 border-b border-line">
-        <h1
-          class="text-[34px] sm:text-[42px] font-editorial font-medium text-foreground leading-[1.08] tracking-[-0.028em] mb-4"
-        >
-          {system.title}
-        </h1>
-        <p class="type-lead text-body mb-5">
-          {system.subtitle}
-        </p>
-        <p class="font-mono text-xs leading-6 text-muted">
-          {system.technologies.join(' · ')}
-        </p>
-      </header>
-
-      <div class="type-prose text-body space-y-6">
+  <div class="doc-cols">
+    <article class="read">
+      <section>
+        <h2>Problem</h2>
         <p>{system.problem}</p>
+      </section>
+
+      <section>
+        <h2>How it works</h2>
         <p>{system.summary}</p>
         {system.architecture.map((arch) => <p>{arch}</p>)}
         {
@@ -261,20 +256,6 @@ const structuredData = [
             </p>
           )
         }
-      </div>
-      {
-        system.workflow && (
-          <AgentPipelineBrief workflow={system.workflow} diagramsOnly />
-        )
-      }
-      {system.id === 'litellm-gateway' && <GatewayDiagrams />}
-      {system.id === 'support-intake-agent' && <SupportIntakeDiagram />}
-      {system.id === 'brand-unification-skill' && <BrandAuditDiagram />}
-      {system.id === 'shared-skills-platform' && <SkillsRepoDiagram />}
-      {system.id === 'office-hours-agent' && <OfficeHoursDiagram />}
-      {system.id === 'defect-triaging-agent' && <DefectTriageDiagram />}
-      <DiagramFlowHover />
-      <div class="mt-8 type-prose text-body space-y-6">
         {
           details.riskAnalysis.map((item) => (
             <p>
@@ -282,10 +263,29 @@ const structuredData = [
             </p>
           ))
         }
-        {system.impact.map((item) => <p>{item}</p>)}
-      </div>
-    </article>
-  </main>
+      </section>
 
-  <Footer />
-</BaseLayout>
+      <section>
+        <h2>What changed</h2>
+        <ul>
+          {system.impact.map((item) => <li>{item}</li>)}
+        </ul>
+      </section>
+    </article>
+
+    <aside>
+      <h2>Built with</h2>
+      <ul class="tags">
+        {system.technologies.map((tech) => <li>{tech}</li>)}
+      </ul>
+
+      <div class="try">
+        <h2>Have a question?</h2>
+        <p>Ask me how we built it.</p>
+        <button type="button" class="btn" data-open-connect>
+          Get in touch
+        </button>
+      </div>
+    </aside>
+  </div>
+</SectionLayout>

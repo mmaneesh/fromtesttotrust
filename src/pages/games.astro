@@ -1,0 +1,21 @@
+---
+import SectionLayout from '../layouts/SectionLayout.astro';
+import GameEngine from '../components/GameEngine.astro';
+import type { GameDefinition } from '../data/games/types';
+
+const gameModules = import.meta.glob<{ game: GameDefinition }>(
+  '../data/games/entries/*.ts',
+  { eager: true },
+);
+const games = Object.values(gameModules).map((m) => m.game);
+const activeGame = games[0];
+---
+
+<SectionLayout
+  title="Games — Maneesh Maddala | From Test to Trust"
+  description="Interactive evaluation and quality engineering games: Would you trust this PASS?"
+  mainClass="game"
+>
+  <h1 class="sr">{activeGame.title}</h1>
+  <GameEngine game={activeGame} />
+</SectionLayout>

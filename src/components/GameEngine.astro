@@ -1,0 +1,387 @@
+---
+import type { GameDefinition } from '../data/games/types';
+
+interface Props {
+  game: GameDefinition;
+}
+
+const { game } = Astro.props;
+---
+
+<div class="gwrap gB" id="game-root">
+  <nav class="gprog" aria-label="Rounds">
+    {
+      game.groups.map((group) => (
+        <div>
+          <p class="m muted">{group.label}</p>
+          <div>
+            {group.indices.map((idx) => (
+              <button
+                type="button"
+                class={`gdot${idx === 0 ? ' now' : ''}`}
+                data-dot={idx}
+                aria-label={`Round ${idx + 1}: ${game.rounds[idx].title}`}
+              >
+                {idx + 1}
+              </button>
+            ))}
+          </div>
+        </div>
+      ))
+    }
+  </nav>
+
+  <div class="ground" id="game-stage"></div>
+
+  <div class="next">
+    <p class="m muted">NEXT GAMES</p>
+    <p>{game.nextGames.join(' · ')}</p>
+  </div>
+</div>
+
+<script is:inline define:vars={{ gameData: game }}>
+  (() => {
+    const stage = document.getElementById('game-stage');
+    const dots = Array.from(document.querySelectorAll('[data-dot]'));
+    if (!stage) return;
+
+    const BOT_SVG = `<svg viewBox="0 0 100 100" aria-hidden="true">
+      <path d="M22 100q0-26 28-26t28 26z" fill="var(--rule)" stroke="var(--ink)" stroke-width="3"/>
+      <path d="M50 28V16" stroke="var(--ink)" stroke-width="3"/><circle cx="50" cy="13" r="5" fill="var(--fill)"/>
+      <rect x="22" y="28" width="56" height="46" rx="15" fill="var(--surf)" stroke="var(--ink)" stroke-width="3"/>
+      <g fill="var(--ink)"><circle cx="38" cy="50" r="5"/><circle cx="62" cy="50" r="5"/></g>
+      <g fill="none" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"><path d="M40 62q10 9 20 0" /></g>
+      <path d="M22 50V40a28 28 0 0 1 56 0v10" fill="none" stroke="var(--ink)" stroke-width="5"/><rect x="14" y="44" width="12" height="20" rx="6" fill="var(--fill)"/><rect x="74" y="44" width="12" height="20" rx="6" fill="var(--fill)"/>
+    </svg>`;
+
+    const R = gameData.rounds;
+    let current = 0;
+    let answers = {};
+    let selected = [];
+    let bonusChoice = undefined;
+    let shared = false;
+
+    function isAnswered(i) {
+      return answers[i] !== undefined;
+    }
+
+    function hits(i) {
+      const opts = R[i].options || [];
+      const ans = answers[i] || [];
+      return opts.filter((o, k) => o.isRight === ans.includes(k)).length;
+    }
+
+    function isRight(i) {
+      if (!isAnswered(i)) return false;
+      const r = R[i];
+      if (r.options) return hits(i) === r.options.length;
+      return answers[i] === r.trust;
+    }
+
+    function updateDots() {
+      dots.forEach((dot, idx) => {
+        dot.classList.remove('ok', 'bad', 'now');
+        if (isAnswered(idx)) {
+          dot.classList.add(isRight(idx) ? 'ok' : 'bad');
+        }
+        if (idx === current) {
+          dot.classList.add('now');
+        }
+      });
+    }
+
+    function renderScore() {
+      const allIdx = R.map((_, i) => i);
+      const bad = allIdx.filter((i) => R[i].trust === false);
+      const good = allIdx.filter((i) => R[i].trust === true);
+      const mean = allIdx.filter((i) => !!R[i].options);
+
+      const c = bad.filter(isRight).length;
+      const g = good.filter(isRight).length;
+      const m = mean.filter(isRight).length;
+      const lastRound = R[R.length - 1];
+      const bonusPoint =
+        lastRound.bonus && bonusChoice === lastRound.bonus.correctIndex ? 1 : 0;
+      const score = allIdx.filter(isRight).length + bonusPoint;
+      const maxScore = R.length + (lastRound.bonus ? 1 : 0);
+
+      let rank = gameData.ranks[gameData.ranks.length - 1];
+      for (const rk of gameData.ranks) {
+        if (rk.condition === 'skeptic' && g <= 1 && c >= 4) {
+          rank = rk;
+          break;
+        }
+        if (rk.minScore !== undefined && score >= rk.minScore) {
+          rank = rk;
+          break;
+        }
+      }
+
+      stage.innerHTML = `
+        <div class="gend">
+          <p class="gscore">${score}<span> / ${maxScore}</span></p>
+          <h2>${rank.title}</h2>
+          <p>${rank.line}</p>
+          <div class="stats mid">
+            <div><strong>${c} of ${bad.length}</strong>wrong PASSes caught</div>
+            <div><strong>${g} of ${good.length}</strong>real PASSes trusted</div>
+            <div><strong>${m} of ${mean.length}</strong>meaning rounds cleared</div>
+          </div>
+          <div class="row mid">
+            <button type="button" class="btn fill" id="game-share">${shared ? 'Result copied' : 'Copy my result to share'}</button>
+            <button type="button" class="btn" id="game-restart">Play again</button>
+          </div>
+          <div class="next">
+            <h2>${gameData.endCta.heading}</h2>
+            <p>${gameData.endCta.body}</p>
+            <p class="m">${gameData.endCta.command}</p>
+            <p><a href="${gameData.endCta.linkHref}" target="_blank" rel="noopener noreferrer">${gameData.endCta.linkLabel}</a></p>
+            <p class="muted">${gameData.endCta.footnote}</p>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('game-share')?.addEventListener('click', () => {
+        try {
+          navigator.clipboard
+            .writeText(
+              `I scored ${score}/${maxScore} on “${gameData.title}” https://fromtesttotrust.com`,
+            )
+            .catch(() => {});
+        } catch {
+          // Ignore clipboard errors
+        }
+        shared = true;
+        renderScore();
+      });
+
+      document.getElementById('game-restart')?.addEventListener('click', () => {
+        current = 0;
+        answers = {};
+        selected = [];
+        bonusChoice = undefined;
+        shared = false;
+        render();
+      });
+    }
+
+    function renderRound() {
+      const r = R[current];
+      const done = isAnswered(current);
+      const ok = isRight(current);
+
+      const msgsHtml = r.messages
+        .map((m, idx) => {
+          const cls =
+            m.kind === 'me'
+              ? 'bub me'
+              : m.kind === 'sys'
+                ? 'bub gsys'
+                : m.kind === 'bot-none'
+                  ? 'bub bot gnone'
+                  : 'bub bot';
+          const delay = (0.2 + idx * 0.45).toFixed(2);
+          return `<div class="${cls} pop" style="--d:${delay}s"><small>${m.role}</small>${m.text}</div>`;
+        })
+        .join('');
+
+      let sideHtml = '';
+      if (r.options) {
+        if (!done) {
+          const picks = r.options
+            .map((o, k) => {
+              const on = selected.includes(k);
+              return `<button type="button" class="gpick${on ? ' on' : ''}" data-pick="${k}" aria-pressed="${on ? 'true' : 'false'}"><i></i>${o.text}</button>`;
+            })
+            .join('');
+          sideHtml = `
+            <div class="gopts">
+              <p><strong>${r.optionsPrompt}</strong></p>
+              ${picks}
+            </div>
+            <button type="button" class="btn fill gnext" id="game-check-opts">${selected.length ? 'Check my answers' : 'Pick at least one'}</button>
+          `;
+        } else {
+          const mineList = answers[current] || [];
+          const ansList = r.options
+            .map((o, k) => {
+              const mine = mineList.includes(k);
+              const status =
+                mine === o.isRight
+                  ? 'You got it'
+                  : o.isRight
+                    ? 'You missed it'
+                    : 'You picked it';
+              return `
+                <div class="gans ${o.isRight ? 'good' : 'bad'}">
+                  <p>${o.text}</p>
+                  <p class="gsay">
+                    <b>${o.isRight ? 'Right reply' : 'Wrong reply'}</b>
+                    <span>${status}</span>
+                    <span>${o.checkLabel}: ${o.checkPassed ? 'PASS' : 'FAIL'}</span>
+                  </p>
+                </div>
+              `;
+            })
+            .join('');
+          const headText = ok
+            ? 'You got all four.'
+            : `You got ${hits(current)} of ${r.options.length}. You need all four for the point.`;
+          sideHtml = `
+            <div class="gopts">${ansList}</div>
+            <div class="grev" role="status">
+              <h3>${headText}</h3>
+              <p>${r.explanation}</p>
+              ${r.betterCheck ? `<p class="gbetter"><strong>A better check</strong>${r.betterCheck}</p>` : ''}
+            </div>
+            <button type="button" class="btn fill gnext" id="game-next">Next one →</button>
+          `;
+        }
+      } else {
+        const stampClass = done && !r.trust ? 'gstamp no' : 'gstamp';
+        const checkHtml = `
+          <div class="gcheck">
+            <p><small>THE CHECK</small>${r.checkText}</p>
+            <strong class="${stampClass}" style="--d:0.20s">PASS</strong>
+          </div>
+        `;
+        if (!done) {
+          sideHtml = `
+            ${checkHtml}
+            <div class="row mid">
+              <button type="button" class="btn" id="game-trust">Trust it</button>
+              <button type="button" class="btn fill" id="game-doubt">Don’t trust it</button>
+            </div>
+          `;
+        } else {
+          const headText = `${ok ? 'Good call.' : 'Not this time.'} ${r.trust ? 'This PASS is real.' : 'This PASS is wrong.'}`;
+          let bonusHtml = '';
+          let showNext = true;
+
+          if (r.bonus) {
+            const bDone = bonusChoice !== undefined;
+            showNext = bDone;
+            const bOpts = r.bonus.options
+              .map((opt, k) => {
+                const cls = !bDone
+                  ? ''
+                  : k === r.bonus.correctIndex
+                    ? ' right'
+                    : k === bonusChoice
+                      ? ' wrong'
+                      : '';
+                return `<button type="button" class="gpick${cls}" data-bonus="${k}">${opt}</button>`;
+              })
+              .join('');
+            bonusHtml = `
+              <div class="gopts">
+                <p><strong>${r.bonus.prompt}</strong></p>
+                ${bOpts}
+                ${
+                  bDone
+                    ? `<p class="gbetter" role="status"><strong>${bonusChoice === r.bonus.correctIndex ? r.bonus.correctHead : r.bonus.wrongHead}</strong>${r.bonus.explanation}</p>`
+                    : ''
+                }
+              </div>
+            `;
+          }
+
+          const nextLabel =
+            current === R.length - 1 ? 'See my score →' : 'Next one →';
+          sideHtml = `
+            ${checkHtml}
+            <div class="grev" role="status">
+              <h3>${headText}</h3>
+              <p>${r.explanation}</p>
+            </div>
+            ${bonusHtml}
+            ${showNext ? `<button type="button" class="btn fill gnext" id="game-next">${nextLabel}</button>` : ''}
+          `;
+        }
+      }
+
+      stage.innerHTML = `
+        <p class="m acc c">${gameData.eyebrow} · ROUND ${current + 1} OF ${R.length} · ${r.levelName}</p>
+        <div class="gsplit">
+          <section>
+            <div class="gtop">
+              <span class="gbot">${BOT_SVG}</span>
+              <div>
+                <h2>${r.title}</h2>
+                <p>${r.subtitle}</p>
+                ${r.chip ? `<span class="chip">${r.chip}</span>` : ''}
+              </div>
+            </div>
+            <div class="glog${done ? ' done' : ''}">${msgsHtml}</div>
+          </section>
+          <section class="gside">${sideHtml}</section>
+        </div>
+      `;
+
+      document.getElementById('game-trust')?.addEventListener('click', () => {
+        answers[current] = true;
+        render();
+      });
+      document.getElementById('game-doubt')?.addEventListener('click', () => {
+        answers[current] = false;
+        render();
+      });
+      document.querySelectorAll('[data-pick]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const k = Number(btn.getAttribute('data-pick'));
+          if (selected.includes(k)) {
+            selected = selected.filter((x) => x !== k);
+          } else {
+            selected = [...selected, k];
+          }
+          render();
+        });
+      });
+      document
+        .getElementById('game-check-opts')
+        ?.addEventListener('click', () => {
+          if (selected.length === 0) return;
+          answers[current] = [...selected];
+          selected = [];
+          render();
+        });
+      document.querySelectorAll('[data-bonus]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (bonusChoice !== undefined) return;
+          bonusChoice = Number(btn.getAttribute('data-bonus'));
+          render();
+        });
+      });
+      document.getElementById('game-next')?.addEventListener('click', () => {
+        current = current + 1;
+        selected = [];
+        render();
+      });
+    }
+
+    function render() {
+      updateDots();
+      if (current >= R.length) {
+        renderScore();
+      } else {
+        renderRound();
+      }
+    }
+
+    dots.forEach((dot) => {
+      dot.addEventListener('click', () => {
+        current = Number(dot.getAttribute('data-dot'));
+        selected = [];
+        render();
+      });
+    });
+
+    // The home page card plays round 1, so it can link straight to round 2.
+    const wanted = Number(new URLSearchParams(location.search).get('round'));
+    if (Number.isInteger(wanted) && wanted >= 1 && wanted <= R.length) {
+      current = wanted - 1;
+    }
+
+    render();
+  })();
+</script>

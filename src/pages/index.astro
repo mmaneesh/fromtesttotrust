@@ -1,8 +1,6 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
-import ViewSwitcherDock from '../components/ViewSwitcherDock.astro';
+import SectionLayout from '../layouts/SectionLayout.astro';
 import FieldNotesView from '../components/views/FieldNotesView.astro';
-import Footer from '../components/Footer.astro';
 import { siteConfig } from '../data/site-config';
 import { siteOrigin } from '../lib/seo';
 
@@ -14,7 +12,7 @@ const structuredData = [
     '@type': 'Person',
     name: siteConfig.name,
     url: `${site}/`,
-    image: `${site}/images/maneesh-portrait-2026.jpg`,
+    image: `${site}/images/maneesh-portrait.jpg`,
     jobTitle: siteConfig.role,
     worksFor: { '@type': 'Organization', name: siteConfig.employer },
     alumniOf: {
@@ -47,15 +45,13 @@ const structuredData = [
 ];
 ---
 
-<BaseLayout
-  title="Maneesh Maddala — Principal SDET Engineer | From Test to Trust"
-  description="Portfolio of Maneesh Maddala, Principal SDET Engineer at Morningstar, Inc. — engineering quality, risk, and trust across modern AI systems, multi-agent SDLC, and enterprise test architecture."
+<SectionLayout
+  title="Maneesh Maddala — Principal SDET | From Test to Trust"
+  description="Portfolio of Maneesh Maddala, Principal SDET at Morningstar, Inc. — engineering quality, risk, and trust across modern AI systems, multi-agent SDLC, and enterprise test architecture."
+  structuredData={structuredData}
+  mainClass=""
 >
   <Fragment slot="head">
-    <script
-      type="application/ld+json"
-      set:html={JSON.stringify(structuredData)}
-    />
     <script is:inline>
       // Redirect legacy hash links to the real section routes.
       (() => {
@@ -71,16 +67,5 @@ const structuredData = [
     </script>
   </Fragment>
 
-  <ViewSwitcherDock />
-
-  <main
-    id="main-content"
-    class="mx-auto w-full max-w-[1440px] flex-1 px-4 sm:px-8 lg:px-12"
-  >
-    <div class="mx-auto min-h-[500px] max-w-[1440px] pt-3 sm:pt-4">
-      <FieldNotesView />
-    </div>
-  </main>
-
-  <Footer />
-</BaseLayout>
+  <FieldNotesView />
+</SectionLayout>

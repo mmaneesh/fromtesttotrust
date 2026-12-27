@@ -1,7 +1,5 @@
 ---
-import BaseLayout from '../../layouts/BaseLayout.astro';
-import Header from '../../components/Header.astro';
-import Footer from '../../components/Footer.astro';
+import SectionLayout from '../../layouts/SectionLayout.astro';
 import { codeToHtml } from 'shiki';
 import { insightEntries, type InsightEntry } from '../../data/insights';
 import { siteOrigin, clampText } from '../../lib/seo';
@@ -37,7 +35,7 @@ const sections = event.sections
                 await codeToHtml(section.code, {
                   lang: section.codeLanguage,
                   themes: {
-                    light: 'github-light',
+                    light: 'github-light-high-contrast',
                     dark: 'one-dark-pro',
                   },
                 })
@@ -77,156 +75,106 @@ const structuredData = [
 ];
 ---
 
-<BaseLayout
+<SectionLayout
   title={`${event.title} — ${event.format} | Maneesh Maddala`}
   description={description}
-  type="article"
-  publishedTime={publishedTime}
+  structuredData={structuredData}
+  mainClass="pad doc"
 >
-  <Fragment slot="head">
-    <script
-      type="application/ld+json"
-      set:html={JSON.stringify(structuredData)}
-    />
-  </Fragment>
+  <a class="copy back" href="/insights">← All insights</a>
+  <p class="m muted">{event.format} · {event.date}</p>
+  <h1>{event.title}</h1>
+  <p class="lead">{event.subtitle}</p>
 
-  <Header />
+  <div class="doc-cols">
+    <article class="read">
+      <p>{event.brief}</p>
 
-  <main
-    id="main-content"
-    class="flex-1 min-w-0 w-full max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 py-10 sm:py-14"
-  >
-    <div class="mb-8">
-      <a
-        href="/insights"
-        class="inline-flex items-center gap-2 text-xs font-mono font-medium text-accent hover:text-foreground transition-colors"
-      >
-        <span>← Back to Insights</span>
-      </a>
-    </div>
-
-    <article class="pb-14">
-      <header class="mb-10 pb-8 border-b border-line">
-        <h1
-          class="text-[34px] sm:text-[42px] font-editorial font-medium text-foreground leading-[1.08] tracking-[-0.028em] mb-4"
-        >
-          {event.title}
-        </h1>
-        <p class="type-lead text-body mb-5">
-          {event.subtitle}
-        </p>
-        <p class="font-mono text-xs leading-6 text-muted">
-          {event.organization} · {event.format} · {event.date}
-        </p>
-        <p class="font-mono text-xs leading-6 text-muted">
-          {event.tags.join(' · ')}
-        </p>
-      </header>
-
-      <div class="type-prose text-body space-y-6">
-        <p>{event.brief}</p>
-        {
-          sections ? (
-            <div class="space-y-10">
-              {sections.map((section) => (
-                <section class="space-y-4">
-                  <h2 class="type-h2 text-foreground">{section.heading}</h2>
-                  {section.paragraphs.map((paragraph) => (
-                    <p>{paragraph}</p>
-                  ))}
-                  {section.flow && (
-                    <div class="example-surface grid justify-items-center gap-1 border border-line px-4 py-4 text-center font-mono text-[13px] leading-6 text-foreground">
-                      {section.flow.map((step, index) => (
-                        <>
-                          <p>{step}</p>
-                          {index < section.flow!.length - 1 && (
-                            <span aria-hidden="true" class="text-accent">
-                              ↓
-                            </span>
-                          )}
-                        </>
-                      ))}
-                    </div>
-                  )}
-                  {section.highlightedCode && (
-                    <div
-                      class="example-surface overflow-x-auto border border-line [&_pre]:m-0 [&_pre]:p-4! [&_pre]:text-[13px]! [&_pre]:leading-6! [&_pre]:font-mono!"
-                      set:html={section.highlightedCode}
-                    />
-                  )}
-                </section>
+      {
+        sections ? (
+          sections.map((section, idx) => (
+            <section>
+              <h2 id={`s${idx}`}>{section.heading}</h2>
+              {section.paragraphs.map((paragraph) => (
+                <p>{paragraph}</p>
               ))}
-            </div>
-          ) : (
-            <ol class="space-y-6">
-              {event.keyTakeaways.map((takeaway, idx) => (
-                <li class="grid grid-cols-[2rem_1fr] gap-4">
-                  <span class="font-mono text-xs font-semibold text-accent">
-                    {String(idx + 1).padStart(2, '0')}
-                  </span>
-                  <p class="text-sm sm:text-base text-body leading-7">
-                    {takeaway}
-                  </p>
+              {section.flow && (
+                <ol class="flow">
+                  {section.flow.map((step) => (
+                    <li>{step}</li>
+                  ))}
+                </ol>
+              )}
+              {section.highlightedCode && (
+                <Fragment set:html={section.highlightedCode} />
+              )}
+            </section>
+          ))
+        ) : (
+          <section>
+            <h2 id="takeaways">Key takeaways</h2>
+            <ol>
+              {event.keyTakeaways.map((takeaway) => (
+                <li>{takeaway}</li>
+              ))}
+            </ol>
+          </section>
+        )
+      }
+
+      {
+        event.deckUrl && (
+          <p>
+            <a
+              class="btn"
+              href={event.deckUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Open the presentation deck ↗
+            </a>
+          </p>
+        )
+      }
+
+      <ul class="tags">
+        {event.tags.map((tag) => <li>{tag}</li>)}
+      </ul>
+    </article>
+
+    <aside>
+      {
+        sections ? (
+          <>
+            <h2>In this article</h2>
+            <ol>
+              {sections.map((section, idx) => (
+                <li>
+                  <a href={`#s${idx}`}>{section.heading}</a>
                 </li>
               ))}
             </ol>
-          )
-        }
-        {
-          event.deckUrl && (
-            <div class="mt-3 border-t border-line pt-7">
-              <a
-                href={event.deckUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                class="inline-flex items-center gap-1.5 font-mono text-sm font-semibold text-accent hover:text-foreground transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-              >
-                <span>Open the presentation deck</span>
-                <svg
-                  class="h-3.5 w-3.5"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M14 4h6v6" />
-                  <path d="M20 4 10 14" />
-                  <path d="M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5" />
-                </svg>
-              </a>
-            </div>
-          )
-        }
+          </>
+        ) : (
+          <>
+            <h2>Details</h2>
+            <p class="muted">{event.organization}</p>
+          </>
+        )
+      }
+
+      <div class="try">
+        <h2>Test your AI feature</h2>
+        <p>EvalBase takes you from one real answer to an eval set.</p>
+        <a
+          class="btn"
+          href="https://github.com/mmaneesh/EvalBase"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Get EvalBase ↗
+        </a>
       </div>
-    </article>
-  </main>
-
-  <Footer />
-</BaseLayout>
-
-<style>
-  .example-surface {
-    background: rgb(var(--surface-raised));
-  }
-
-  .example-surface :global(.shiki) {
-    min-width: max-content;
-    background: inherit;
-  }
-
-  :global(:root[data-theme='light']) .example-surface {
-    background: rgb(230 221 210);
-  }
-
-  :global(:root[data-theme='dark']) .example-surface :global(.shiki),
-  :global(:root[data-theme='dark']) .example-surface :global(.shiki span) {
-    color: var(--shiki-dark) !important;
-  }
-
-  :global(:root[data-theme='dark']) .example-surface :global(.shiki) {
-    background: var(--shiki-dark-bg) !important;
-  }
-</style>
+    </aside>
+  </div>
+</SectionLayout>

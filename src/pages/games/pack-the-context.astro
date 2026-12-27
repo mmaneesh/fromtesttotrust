@@ -1,0 +1,27 @@
+---
+import SectionLayout from '../../layouts/SectionLayout.astro';
+import PackGame from '../../components/PackGame.astro';
+import { contextGame } from '../../data/games/entries/pack-the-context';
+import { siteOrigin } from '../../lib/seo';
+
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@type': 'LearningResource',
+  name: contextGame.title,
+  description: contextGame.description,
+  url: `${siteOrigin(Astro.site)}/games/pack-the-context`,
+  learningResourceType: 'Game',
+  author: { '@type': 'Person', name: 'Maneesh Maddala' },
+};
+---
+
+<SectionLayout
+  title="Pack the Context | Maneesh Maddala"
+  description={contextGame.description}
+  structuredData={structuredData}
+  mainClass="game"
+>
+  <h1 class="sr">{contextGame.title}</h1>
+  <a class="back" href="/games">← All games</a>
+  <PackGame />
+</SectionLayout>

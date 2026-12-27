@@ -15,7 +15,7 @@ const { groups, titles } = Astro.props;
   <div>
     {
       groups.map((group) => (
-        <span>
+        <span style={`flex: ${group.indices.length}`}>
           {group.indices.map((idx) => (
             <button
               type="button"

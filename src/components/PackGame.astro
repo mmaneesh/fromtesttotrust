@@ -1,0 +1,241 @@
+---
+import GameProgress from './GameProgress.astro';
+import { contextGame } from '../data/games/entries/pack-the-context';
+---
+
+<div class="gwrap gB" id="game-root">
+  <GameProgress
+    groups={contextGame.groups}
+    titles={contextGame.rounds.map((round) => round.title)}
+  />
+  <div class="ground" id="game-stage"></div>
+</div>
+
+<script is:inline define:vars={{ gameData: contextGame }}>
+  (() => {
+    const stage = document.getElementById('game-stage');
+    const dots = Array.from(document.querySelectorAll('[data-dot]'));
+    if (!stage) return;
+
+    const R = gameData.rounds;
+    let current = 0;
+    let picks = {};
+    let sent = {};
+    let shared = false;
+
+    const inIt = (i) => R[i].pieces.filter((_, k) => picks[i]?.includes(k));
+    const used = (i) => inIt(i).reduce((sum, p) => sum + p.size, 0);
+    const missing = (i) =>
+      R[i].pieces.filter((p, k) => p.kind === 'need' && !picks[i]?.includes(k));
+    const harmful = (i) => inIt(i).filter((p) => p.kind === 'harm');
+    const isAnswered = (i) => sent[i] === true;
+    const isRight = (i) =>
+      isAnswered(i) && missing(i).length === 0 && harmful(i).length === 0;
+
+    function scrollToEl(el, block) {
+      const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      el?.scrollIntoView({ block, behavior: calm ? 'auto' : 'smooth' });
+    }
+
+    function updateDots() {
+      dots.forEach((dot, idx) => {
+        dot.className = isAnswered(idx) ? (isRight(idx) ? 'ok' : 'bad') : '';
+        if (idx === current) {
+          dot.classList.add('now');
+          dot.setAttribute('aria-current', 'step');
+        } else {
+          dot.removeAttribute('aria-current');
+        }
+      });
+      const level = gameData.groups.findIndex((g) =>
+        g.indices.includes(current),
+      );
+      document.getElementById('game-mini-level').textContent =
+        level === -1
+          ? `All ${gameData.groups.length} levels done`
+          : `Level ${level + 1} · ${gameData.groups[level].label}`;
+      document.getElementById('game-mini-round').textContent =
+        `${Math.min(current + 1, R.length)} / ${R.length}`;
+    }
+
+    function renderScore() {
+      const score = R.filter((_, i) => isRight(i)).length;
+      const rank = gameData.ranks.find((rk) => score >= rk.minScore);
+      const rows = gameData.groups
+        .map(
+          (group) =>
+            `<li><span>${group.label}</span><span>${group.indices.filter(isRight).length} of ${group.indices.length}</span></li>`,
+        )
+        .join('');
+      const cta = gameData.endCta;
+
+      stage.innerHTML = `
+        <div class="gend">
+          <div class="gend-cols">
+            <section class="gend-box">
+              <p class="m acc">YOUR SCORE</p>
+              <p class="gscore">${score}<span> / ${R.length}</span></p>
+              <h2>${rank.title}</h2>
+              <p>${rank.line}</p>
+              <div class="row">
+                <button type="button" class="btn fill" id="game-share">${shared ? 'Result copied' : 'Copy my result'}</button>
+                <button type="button" class="btn" id="game-restart">Play again</button>
+              </div>
+            </section>
+            <section class="gend-box">
+              <p class="m muted">HOW YOU DID</p>
+              <ul class="gend-rows">${rows}</ul>
+            </section>
+          </div>
+          <section class="gend-cta">
+            <div>
+              <h2>${cta.heading}</h2>
+              <p class="muted">${cta.body}</p>
+            </div>
+            <div class="gend-links">
+              ${cta.links.map((link) => `<a class="btn" href="${link.href}">${link.label} →</a>`).join('')}
+            </div>
+          </section>
+          <p class="gend-note muted">${cta.footnote}</p>
+        </div>
+      `;
+
+      document.getElementById('game-share')?.addEventListener('click', () => {
+        try {
+          navigator.clipboard
+            .writeText(
+              `I scored ${score}/${R.length} on “${gameData.title}” https://fromtesttotrust.com/games/pack-the-context`,
+            )
+            .catch(() => {});
+        } catch {
+          // Ignore clipboard errors
+        }
+        shared = true;
+        renderScore();
+      });
+      document.getElementById('game-restart')?.addEventListener('click', () => {
+        current = 0;
+        picks = {};
+        sent = {};
+        shared = false;
+        render();
+      });
+    }
+
+    function renderRound() {
+      const r = R[current];
+      const done = isAnswered(current);
+      const ok = isRight(current);
+      const total = used(current);
+      const over = total - r.room;
+      const tags = { need: 'Needed', extra: 'Extra', harm: 'Harmful' };
+
+      const pieces = r.pieces
+        .map((piece, k) => {
+          const on = picks[current]?.includes(k) === true;
+          const tag = done
+            ? `<b class="${piece.kind}">${tags[piece.kind]}</b>`
+            : '';
+          return `<button type="button" class="gpick gpiece" data-piece="${k}" aria-pressed="${on}"${done ? ' disabled' : ''}><span>${piece.name}</span>${tag}<small>${piece.size}</small></button>`;
+        })
+        .join('');
+
+      let resultHtml = '';
+      if (done) {
+        const names = (list) => list.map((p) => p.name).join(', ');
+        const problems = [
+          missing(current).length
+            ? `<p><strong>Missing:</strong> ${names(missing(current))}</p>`
+            : '',
+          harmful(current).length
+            ? `<p><strong>Should stay out:</strong> ${names(harmful(current))}</p>`
+            : '',
+        ].join('');
+        const nextLabel =
+          current === R.length - 1 ? 'See my score →' : 'Next one →';
+        resultHtml = `
+          <section class="gresult ${ok ? 'ok' : 'bad'}" role="status" aria-labelledby="game-result-label">
+            <h2 class="gstep" id="game-result-label"><b>3</b>Your result</h2>
+            <div class="grev">
+              <h3>${ok ? 'Packed right. The model has what it needs.' : 'Not yet. This context would let the model down.'}</h3>
+              ${problems}
+              <p>${r.why}</p>
+            </div>
+            <button type="button" class="btn fill gnext" id="game-next">${nextLabel}</button>
+          </section>
+        `;
+      }
+
+      stage.innerHTML = `
+        <p class="m acc c">${gameData.title.toUpperCase()}</p>
+        <div class="gsplit">
+          <section>
+            <h2 class="gstep"><b>1</b>The task</h2>
+            <div class="gtop">
+              <div>
+                <h2>${r.title}</h2>
+                <p>${r.scene} The model has room for ${r.room}.</p>
+              </div>
+            </div>
+            <div class="glog">
+              <div class="bub me"><small>User</small>${r.ask}</div>
+              <div class="bub bot"><small>Bot, with nothing packed</small>${r.blind}</div>
+              ${done ? `<div class="bub bot"><small>Bot, with your context</small>${ok ? r.good : (harmful(current).length && r.bad) || 'I only have part of what I need, so some of this is a guess.'}</div>` : ''}
+            </div>
+          </section>
+          <section class="gside">
+            <h2 class="gstep"><b>2</b>Pick what goes in</h2>
+            <div class="gopts">${pieces}</div>
+            <div class="groom${over > 0 ? ' over' : ''}">
+              <p class="m" role="status"><span>Room used</span><span>${total} of ${r.room}${over > 0 ? ` · over by ${over}` : ''}</span></p>
+              <div class="gbar" aria-hidden="true"><i style="width: ${Math.min(100, (total / r.room) * 100)}%"></i></div>
+            </div>
+            ${done ? '' : `<button type="button" class="btn fill gsend" id="game-send"${total === 0 || over > 0 ? ' disabled' : ''}>Send to model</button>`}
+          </section>
+        </div>
+        ${resultHtml}
+      `;
+
+      stage.querySelectorAll('[data-piece]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const k = Number(btn.getAttribute('data-piece'));
+          const list = picks[current] || [];
+          picks[current] = list.includes(k)
+            ? list.filter((x) => x !== k)
+            : [...list, k];
+          render();
+          stage.querySelector(`[data-piece="${k}"]`)?.focus({
+            preventScroll: true,
+          });
+        });
+      });
+      document.getElementById('game-send')?.addEventListener('click', () => {
+        sent[current] = true;
+        render();
+        scrollToEl(stage.querySelector('.gresult'), 'nearest');
+      });
+      document.getElementById('game-next')?.addEventListener('click', () => {
+        current += 1;
+        render();
+        const top = document.getElementById('game-root');
+        if (top && top.getBoundingClientRect().top < 0)
+          scrollToEl(top, 'start');
+      });
+    }
+
+    function render() {
+      updateDots();
+      if (current >= R.length) renderScore();
+      else renderRound();
+    }
+
+    dots.forEach((dot) => {
+      dot.addEventListener('click', () => {
+        current = Number(dot.getAttribute('data-dot'));
+        render();
+      });
+    });
+
+    render();
+  })();
+</script>

@@ -1,0 +1,145 @@
+---
+import workbench from '../assets/diagrams/workbench.svg?raw';
+import evalbase from '../assets/diagrams/evalbase.svg?raw';
+
+interface Props {
+  systemId: 'playwright-ai-workbench' | 'evalbase';
+}
+
+const { systemId } = Astro.props;
+const svg = systemId === 'evalbase' ? evalbase : workbench;
+---
+
+<figure class="rf-fig">
+  <figcaption>
+    <span>Architecture diagram</span>
+  </figcaption>
+  <div class="rf-scroll" set:html={svg} />
+</figure>
+
+<style is:global>
+  .rf-fig {
+    width: min(1180px, 96vw);
+    margin: 3rem 0 3rem 50%;
+    transform: translateX(-50%);
+    border-top: 1px solid rgb(var(--line));
+    border-bottom: 1px solid rgb(var(--line));
+    padding: 1.35rem 0 1.5rem;
+  }
+  .rf-fig figcaption {
+    margin-bottom: 1.2rem;
+    color: rgb(var(--accent));
+    font:
+      600 11px 'Geist Mono',
+      monospace;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+  .rf-scroll {
+    overflow-x: auto;
+  }
+  .rf-scroll svg {
+    display: block;
+    width: 100%;
+    min-width: 900px;
+    height: auto;
+  }
+  .rf-scroll text {
+    font-family: 'Geist Mono', monospace;
+    fill: rgb(var(--muted-text));
+  }
+  .rf-scroll .t-primary,
+  .rf-scroll .rf-t-main {
+    fill: rgb(var(--foreground));
+  }
+  .rf-scroll .t-edge-emphasis,
+  .rf-scroll .t-edge-security,
+  .rf-scroll .t-security,
+  .rf-scroll .rf-t-pink,
+  .rf-scroll .rf-t-star {
+    fill: rgb(var(--accent));
+  }
+
+  /* Page backgrounds, lanes and label masks */
+  .rf-scroll .rf-back {
+    fill: none;
+  }
+  .rf-scroll .c-mask,
+  .rf-scroll .rf-mask {
+    fill: var(--bg);
+    stroke: none;
+  }
+  .rf-scroll .c-lane,
+  .rf-scroll .rf-lane {
+    fill: rgb(var(--surface) / 0.28);
+    stroke: rgb(var(--line));
+  }
+  .rf-scroll .c-security-group,
+  .rf-scroll .rf-lane.k-pink {
+    fill: none;
+    stroke: rgb(var(--accent) / 0.55);
+    stroke-dasharray: 5 4;
+  }
+  .rf-scroll .rf-rule {
+    stroke: rgb(var(--line));
+  }
+
+  /* Boxes: green is your decision, terracotta is the agent or a stop */
+  .rf-scroll .c-external,
+  .rf-scroll .c-backend,
+  .rf-scroll .c-database,
+  .rf-scroll .c-messagebus,
+  .rf-scroll .c-security,
+  .rf-scroll .rf-box {
+    fill: rgb(var(--surface));
+    stroke: rgb(var(--line));
+    stroke-width: 1.4;
+  }
+  .rf-scroll .c-external,
+  .rf-scroll .k-slate .rf-box {
+    stroke: rgb(var(--success));
+  }
+  .rf-scroll .c-backend,
+  .rf-scroll .k-teal .rf-box {
+    stroke: rgb(var(--accent));
+  }
+  .rf-scroll .c-messagebus,
+  .rf-scroll .k-amber .rf-box {
+    stroke: rgb(var(--control-line));
+  }
+  .rf-scroll .c-security,
+  .rf-scroll .k-pink .rf-box {
+    fill: rgb(var(--surface-raised));
+    stroke: rgb(var(--accent));
+  }
+  .rf-scroll .rf-dot {
+    fill: rgb(var(--control-line));
+  }
+
+  /* Lines */
+  .rf-scroll .phase-rule {
+    stroke: rgb(var(--line));
+  }
+  .rf-scroll .rf-edge {
+    fill: none;
+    stroke: rgb(var(--control-line));
+    stroke-width: 1.5;
+  }
+  .rf-scroll .a-dashed,
+  .rf-scroll .rf-edge.dash {
+    stroke-dasharray: 4 4;
+  }
+  .rf-scroll .a-security,
+  .rf-scroll .rf-edge.k-pink,
+  .rf-scroll .rf-edge.k-teal.dash {
+    stroke: rgb(var(--accent));
+    stroke-dasharray: 4 4;
+  }
+  .rf-scroll marker * {
+    fill: rgb(var(--control-line));
+  }
+  .rf-scroll marker[id*='security'] *,
+  .rf-scroll marker .k-pink {
+    fill: rgb(var(--accent));
+  }
+</style>

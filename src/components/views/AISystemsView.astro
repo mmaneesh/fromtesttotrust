@@ -5,7 +5,7 @@ import SystemIllustration from '../SystemIllustration.astro';
 
 <h1>AI systems</h1>
 <p class="lead">
-  Production systems for evaluation, governance, routing, and test automation.
+  Systems I’ve built for evaluation, governance, routing, and test automation.
 </p>
 
 <div class="grid">
@@ -17,6 +17,7 @@ import SystemIllustration from '../SystemIllustration.astro';
         </span>
         <span class="cb">
           <span class="ct">{system.title}</span>
+          {system.repo && <span class="m muted">Open source</span>}
           <span class="cl">{system.blurb}</span>
           <span class="m acc vb">
             View brief <i>→</i>

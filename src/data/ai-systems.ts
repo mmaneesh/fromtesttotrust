@@ -1,4 +1,6 @@
 export type AISystemId =
+  | 'playwright-ai-workbench'
+  | 'evalbase'
   | 'litellm-gateway'
   | 'shared-skills-platform'
   | 'multi-agent-sdlc'
@@ -15,6 +17,11 @@ export interface AISystem {
   blurb: string;
   summary: string;
   problem: string;
+  /** What was tried first and why it changed. */
+  tried?: string;
+  /** Public repository, for open source work. */
+  repo?: string;
+  play?: { href: string; label: string };
   architecture: string[];
   impact: string[];
   technologies: string[];
@@ -36,6 +43,72 @@ export interface AISystem {
 }
 
 export const aiSystems: AISystem[] = [
+  {
+    id: 'playwright-ai-workbench',
+    title: 'Playwright AI Workbench',
+    subtitle:
+      'From an app address to agreed expected results, Playwright tests and a report, with a person deciding what merges.',
+    blurb:
+      'A coding agent explores your app, agrees what correct means, then writes and runs Playwright tests. A person decides what merges.',
+    summary:
+      'I built the workbench as a repository you open with your own coding agent. You ask how to get started, and the agent takes you from there to passing tests and a report.',
+    problem:
+      'Starting a test suite takes setup before the first useful result, and a coding agent left alone can write tests that only look right: fixed waits, brittle selectors, or a check loosened until it passes.',
+    tried:
+      'An early version grew into a heavy audit process with AI attached to it. There was too much to get through before anyone saw value, so I rebuilt it around one short first run and wrote down what the project is for, to stop it drifting again.',
+    repo: 'https://github.com/mmaneesh/playwright-ai-workbench',
+    architecture: [
+      'The agent asks its questions in one message: the address, what the app does, which part to test, how sign-in works, and whether you are allowed to test it. It looks around, shows what it expects to see in plain words, and waits for your yes.',
+      'It then writes a first set of tests, runs them and opens the report. A failing test is reported, never loosened. When a passing test later fails, the agent fixes the test, asks you, or flags the app as wrong.',
+      'Guardrails in code reject fixed waits, XPath and unprotected sign-ins, alongside lint, format and type checks.',
+    ],
+    impact: [
+      'You can go from a first question to tests and a report without typing terminal commands.',
+      'Expected results are agreed before they are saved, so a test checks what you meant.',
+      'It is for new web and API suites. The full journey has been proven on Claude Code only.',
+    ],
+    technologies: [
+      'Playwright',
+      'TypeScript',
+      'Claude Code',
+      'Agent Skills',
+      'Playwright MCP',
+      'GitHub Actions',
+    ],
+  },
+  {
+    id: 'evalbase',
+    title: 'EvalBase',
+    subtitle:
+      'From one real answer out of your AI feature to a working eval set and a release verdict.',
+    blurb:
+      'Skills your coding assistant reads to help you test an AI feature: check one real output, then grow it into an eval set with a verdict.',
+    summary:
+      'I built EvalBase so anyone with an AI feature can start testing it inside the AI tool they already use. An eval grades an answer against a written definition of good instead of one exact string.',
+    problem:
+      'An AI feature rarely has one right answer, so ordinary assertions miss real failures, and most teams do not know where to start with evals.',
+    tried:
+      'My first draft was four skills that worked only in Claude. It brainstormed failures before looking at any output, asked several questions at once and ran each case once. I changed it to work across tools, read real outputs before writing rules, ask one question at a time and run each case three times.',
+    repo: 'https://github.com/mmaneesh/EvalBase',
+    play: { href: '/games', label: 'Try the idea as a game' },
+    architecture: [
+      'A starter skill and five step skills guide you through it. You check one real output first, then can run a quick start with ten examples.',
+      'The full path has eleven steps: gather examples, read the outputs, define good and bad, pick a grader for each rule, check any AI judge against your own labels, then run and report. Results are saved in your project, and your app code is not changed.',
+      'The verdict is PASS, FAIL, INCOMPLETE or REGRESSED, and the numbers come from scripts rather than the model.',
+    ],
+    impact: [
+      'The first check gives a useful result before you commit to the full path.',
+      'You can stop after any step and pick up later from the saved files.',
+      'It is an early version: it runs end to end on the included examples and has not yet been tried by an outside builder.',
+    ],
+    technologies: [
+      'Agent Skills',
+      'Python',
+      'Evals',
+      'LLM Judges',
+      'Error Analysis',
+    ],
+  },
   {
     id: 'litellm-gateway',
     title: 'Dev Loop: A Sandboxed Multi-Agent Delivery Platform',

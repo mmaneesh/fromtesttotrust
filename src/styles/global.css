@@ -1872,6 +1872,10 @@ main div > a {
   text-decoration: none;
 }
 
+.app .doc a.back:hover {
+  color: var(--acc);
+}
+
 .app .doc > .diagrams {
   margin-top: var(--sp-7);
 }
@@ -2143,4 +2147,11 @@ main div > a {
   .app .top nav {
     gap: var(--sp-4);
   }
+}
+
+/* Buttons in the brief side box stack at one width */
+.app .try .btn {
+  display: flex;
+  width: 100%;
+  margin-top: var(--sp-2);
 }

@@ -7,6 +7,7 @@ import BrandAuditDiagram from './BrandAuditDiagram.astro';
 import SkillsRepoDiagram from './SkillsRepoDiagram.astro';
 import OfficeHoursDiagram from './OfficeHoursDiagram.astro';
 import DefectTriageDiagram from './DefectTriageDiagram.astro';
+import RepoFlowDiagram from './RepoFlowDiagram.astro';
 import DiagramFlowHover from './DiagramFlowHover.astro';
 import { aiSystems, type AISystem } from '../data/ai-systems';
 import { siteOrigin, clampText } from '../lib/seo';
@@ -30,6 +31,34 @@ const systemDetails: Record<
     riskAnalysis: { risk: string; mitigation: string }[];
   }
 > = {
+  'playwright-ai-workbench': {
+    riskAnalysis: [
+      {
+        risk: 'An agent could point tests at an app nobody gave it permission to test.',
+        mitigation:
+          'It asks first, records the address you confirmed, and asks again if the app moves.',
+      },
+      {
+        risk: 'Passwords could end up in chat, tests or reports.',
+        mitigation:
+          'Secrets stay in local environment files, and a guardrail fails any test that signs in without protecting them.',
+      },
+    ],
+  },
+  evalbase: {
+    riskAnalysis: [
+      {
+        risk: 'An AI judge can be wrong with confidence.',
+        mitigation:
+          'Its grades are compared with labels you write before they are trusted.',
+      },
+      {
+        risk: 'A handful of examples can look like proof.',
+        mitigation:
+          'The first check and quick start give no verdict, and too few runs end as INCOMPLETE.',
+      },
+    ],
+  },
   'multi-agent-sdlc': {
     riskAnalysis: [
       {
@@ -218,11 +247,15 @@ const structuredData = [
   </Fragment>
 
   <a class="copy back" href="/ai-systems">← All AI systems</a>
-  <p class="m muted">AI system</p>
   <h1>{system.title}</h1>
   <p class="lead">{system.subtitle}</p>
 
   <div class="diagrams">
+    {
+      (system.id === 'playwright-ai-workbench' || system.id === 'evalbase') && (
+        <RepoFlowDiagram systemId={system.id} />
+      )
+    }
     {
       system.workflow && (
         <AgentPipelineBrief workflow={system.workflow} diagramsOnly />
@@ -243,6 +276,15 @@ const structuredData = [
         <h2>Problem</h2>
         <p>{system.problem}</p>
       </section>
+
+      {
+        system.tried && (
+          <section>
+            <h2>What I tried first</h2>
+            <p>{system.tried}</p>
+          </section>
+        )
+      }
 
       <section>
         <h2>How it works</h2>
@@ -281,7 +323,26 @@ const structuredData = [
 
       <div class="try">
         <h2>Have a question?</h2>
-        <p>Ask me how we built it.</p>
+        <p>Ask me how {system.repo ? 'I' : 'we'} built it.</p>
+        {
+          system.repo && (
+            <a
+              class="btn fill"
+              href={system.repo}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              View on GitHub
+            </a>
+          )
+        }
+        {
+          system.play && (
+            <a class="btn" href={system.play.href}>
+              {system.play.label}
+            </a>
+          )
+        }
         <button type="button" class="btn" data-open-connect>
           Get in touch
         </button>

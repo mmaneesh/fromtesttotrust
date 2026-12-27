@@ -1,0 +1,27 @@
+---
+import SectionLayout from '../../layouts/SectionLayout.astro';
+import PickGame from '../../components/PickGame.astro';
+import { helperGame } from '../../data/games/entries/skill-or-agent';
+import { siteOrigin } from '../../lib/seo';
+
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@type': 'LearningResource',
+  name: helperGame.title,
+  description: helperGame.description,
+  url: `${siteOrigin(Astro.site)}/games/skill-or-agent`,
+  learningResourceType: 'Game',
+  author: { '@type': 'Person', name: 'Maneesh Maddala' },
+};
+---
+
+<SectionLayout
+  title="Skill, Sub-agent or Agent? | Maneesh Maddala"
+  description={helperGame.description}
+  structuredData={structuredData}
+  mainClass="game"
+>
+  <h1 class="sr">{helperGame.title}</h1>
+  <a class="back" href="/games">← All games</a>
+  <PickGame game={helperGame} />
+</SectionLayout>

@@ -223,7 +223,7 @@ export const contextGame = {
   ],
   endCta: {
     heading: 'Play the next game',
-    body: 'Each one teaches a different AI testing skill.',
+    body: 'Each one covers a different AI topic.',
     links: [
       { label: 'Fix the Prompt', href: '/games/fix-the-prompt' },
       { label: 'Would you trust this PASS?', href: '/games/trust-the-pass' },

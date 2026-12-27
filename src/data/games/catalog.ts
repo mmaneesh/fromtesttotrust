@@ -29,6 +29,13 @@ export const gameCatalog: GameListing[] = [
     title: 'Build the Harness',
     blurb: 'Add the checks and limits that keep an agent safe.',
     topic: 'Harness engineering',
+    href: '/games/build-the-harness',
+  },
+  {
+    title: 'Skill, Sub-agent or Agent?',
+    blurb: 'Pick the right kind of help for the job.',
+    topic: 'Agent design',
+    href: '/games/skill-or-agent',
   },
 ];
 

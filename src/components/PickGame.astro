@@ -1,0 +1,263 @@
+---
+import GameProgress from './GameProgress.astro';
+import type { PickGameData } from '../data/games/entries/pick-types';
+
+interface Props {
+  game: PickGameData;
+}
+
+const { game } = Astro.props;
+---
+
+<div class="gwrap gB" id="game-root">
+  <GameProgress
+    groups={game.groups}
+    titles={game.rounds.map((round) => round.title)}
+  />
+  <div class="ground" id="game-stage"></div>
+</div>
+
+<script is:inline define:vars={{ gameData: game }}>
+  (() => {
+    const stage = document.getElementById('game-stage');
+    const dots = Array.from(document.querySelectorAll('[data-dot]'));
+    if (!stage) return;
+
+    const R = gameData.rounds;
+    const many = gameData.mode === 'many';
+    let current = 0;
+    let picks = {};
+    let sent = {};
+    let shared = false;
+
+    const chosen = (i) => R[i].options.filter((_, k) => picks[i]?.includes(k));
+    const missing = (i) =>
+      R[i].options.filter(
+        (o, k) => o.kind === 'need' && !picks[i]?.includes(k),
+      );
+    const wrong = (i) =>
+      chosen(i).filter(
+        (o) => o.kind === 'harm' || (!many && o.kind !== 'need'),
+      );
+    const isAnswered = (i) => sent[i] === true;
+    const isRight = (i) =>
+      isAnswered(i) && missing(i).length === 0 && wrong(i).length === 0;
+
+    function scrollToEl(el, block) {
+      const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      el?.scrollIntoView({ block, behavior: calm ? 'auto' : 'smooth' });
+    }
+
+    function updateDots() {
+      dots.forEach((dot, idx) => {
+        dot.className = isAnswered(idx) ? (isRight(idx) ? 'ok' : 'bad') : '';
+        if (idx === current) {
+          dot.classList.add('now');
+          dot.setAttribute('aria-current', 'step');
+        } else {
+          dot.removeAttribute('aria-current');
+        }
+      });
+      const level = gameData.groups.findIndex((g) =>
+        g.indices.includes(current),
+      );
+      document.getElementById('game-mini-level').textContent =
+        level === -1
+          ? `All ${gameData.groups.length} levels done`
+          : `Level ${level + 1} · ${gameData.groups[level].label}`;
+      document.getElementById('game-mini-round').textContent =
+        `${Math.min(current + 1, R.length)} / ${R.length}`;
+    }
+
+    function renderScore() {
+      const score = R.filter((_, i) => isRight(i)).length;
+      const rank = gameData.ranks.find((rk) => score >= rk.minScore);
+      const rows = gameData.groups
+        .map(
+          (group) =>
+            `<li><span>${group.label}</span><span>${group.indices.filter(isRight).length} of ${group.indices.length}</span></li>`,
+        )
+        .join('');
+
+      stage.innerHTML = `
+        <div class="gend">
+          <div class="gend-cols">
+            <section class="gend-box">
+              <p class="m acc">YOUR SCORE</p>
+              <p class="gscore">${score}<span> / ${R.length}</span></p>
+              <h2>${rank.title}</h2>
+              <p>${rank.line}</p>
+              <div class="row">
+                <button type="button" class="btn fill" id="game-share">${shared ? 'Result copied' : 'Copy my result'}</button>
+                <button type="button" class="btn" id="game-restart">Play again</button>
+              </div>
+            </section>
+            <section class="gend-box">
+              <p class="m muted">HOW YOU DID</p>
+              <ul class="gend-rows">${rows}</ul>
+            </section>
+          </div>
+          <section class="gend-cta">
+            <div>
+              <h2>Play the next game</h2>
+              <p class="muted">Each one covers a different AI topic.</p>
+            </div>
+            <div class="gend-links">
+              ${gameData.next.map((link) => `<a class="btn" href="${link.href}">${link.label} →</a>`).join('')}
+            </div>
+          </section>
+          <p class="gend-note muted">${gameData.footnote}</p>
+        </div>
+      `;
+
+      document.getElementById('game-share')?.addEventListener('click', () => {
+        try {
+          navigator.clipboard
+            .writeText(
+              `I scored ${score}/${R.length} on “${gameData.title}” https://fromtesttotrust.com/games/${gameData.slug}`,
+            )
+            .catch(() => {});
+        } catch {
+          // Ignore clipboard errors
+        }
+        shared = true;
+        renderScore();
+      });
+      document.getElementById('game-restart')?.addEventListener('click', () => {
+        current = 0;
+        picks = {};
+        sent = {};
+        shared = false;
+        render();
+      });
+    }
+
+    function reply(r, ok) {
+      if (!many) return chosen(current)[0].note;
+      if (ok) return r.good;
+      return wrong(current).length ? r.blocked : r.again;
+    }
+
+    function resultBody(r, ok) {
+      const names = (list) => list.map((o) => o.text).join('; ');
+      if (many) {
+        const miss = missing(current);
+        const bad = wrong(current);
+        return [
+          miss.length ? `<p><strong>Missing:</strong> ${names(miss)}</p>` : '',
+          bad.length
+            ? `<p><strong>Stops the job:</strong> ${names(bad)}</p>`
+            : '',
+          `<p>${r.why}</p>`,
+        ].join('');
+      }
+      const best = r.options.find((o) => o.kind === 'need');
+      return `<p>${r.why}</p>${ok ? '' : `<p class="gbetter"><strong>Best fit: ${best.text}</strong>${best.note}</p>`}`;
+    }
+
+    function renderRound() {
+      const r = R[current];
+      const done = isAnswered(current);
+      const ok = isRight(current);
+
+      const options = r.options
+        .map((option, k) => {
+          const on = picks[current]?.includes(k) === true;
+          const tag =
+            done && gameData.tags[option.kind]
+              ? `<b class="${option.kind}">${gameData.tags[option.kind]}</b>`
+              : '';
+          return `<button type="button" class="gpick gpiece" data-option="${k}" aria-pressed="${on}"${done ? ' disabled' : ''}><span>${option.text}</span>${tag}</button>`;
+        })
+        .join('');
+
+      const resultHtml = done
+        ? `
+          <section class="gresult ${ok ? 'ok' : 'bad'}" role="status" aria-labelledby="game-result-label">
+            <h2 class="gstep" id="game-result-label"><b>3</b>Your result</h2>
+            <div class="grev">
+              <h3>${ok ? gameData.okHead : gameData.badHead}</h3>
+              ${resultBody(r, ok)}
+            </div>
+            <button type="button" class="btn fill gnext" id="game-next">${current === R.length - 1 ? 'See my score →' : 'Next one →'}</button>
+          </section>
+        `
+        : '';
+
+      stage.innerHTML = `
+        <p class="m acc c">${gameData.title.toUpperCase()}</p>
+        <div class="gsplit">
+          <section>
+            <h2 class="gstep"><b>1</b>${gameData.steps[0]}</h2>
+            <div class="gtop">
+              <div>
+                <h2>${r.title}</h2>
+                <p>${r.scene}</p>
+              </div>
+            </div>
+            <div class="glog">
+              <div class="bub me"><small>You</small>${r.ask}</div>
+              <div class="bub bot"><small>${gameData.beforeLabel}</small>${r.before}</div>
+              ${done ? `<div class="bub bot"><small>${gameData.afterLabel}</small>${reply(r, ok)}</div>` : ''}
+            </div>
+          </section>
+          <section class="gside">
+            <h2 class="gstep"><b>2</b>${gameData.steps[1]}</h2>
+            <p class="muted">${gameData.hint}</p>
+            <div class="gopts">${options}</div>
+            ${many && !done ? `<button type="button" class="btn fill gsend" id="game-send"${chosen(current).length ? '' : ' disabled'}>${gameData.send}</button>` : ''}
+          </section>
+        </div>
+        ${resultHtml}
+      `;
+
+      stage.querySelectorAll('[data-option]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const k = Number(btn.getAttribute('data-option'));
+          if (!many) {
+            picks[current] = [k];
+            sent[current] = true;
+            render();
+            scrollToEl(stage.querySelector('.gresult'), 'nearest');
+            return;
+          }
+          const list = picks[current] || [];
+          picks[current] = list.includes(k)
+            ? list.filter((x) => x !== k)
+            : [...list, k];
+          render();
+          stage.querySelector(`[data-option="${k}"]`)?.focus({
+            preventScroll: true,
+          });
+        });
+      });
+      document.getElementById('game-send')?.addEventListener('click', () => {
+        sent[current] = true;
+        render();
+        scrollToEl(stage.querySelector('.gresult'), 'nearest');
+      });
+      document.getElementById('game-next')?.addEventListener('click', () => {
+        current += 1;
+        render();
+        const top = document.getElementById('game-root');
+        if (top && top.getBoundingClientRect().top < 0)
+          scrollToEl(top, 'start');
+      });
+    }
+
+    function render() {
+      updateDots();
+      if (current >= R.length) renderScore();
+      else renderRound();
+    }
+
+    dots.forEach((dot) => {
+      dot.addEventListener('click', () => {
+        current = Number(dot.getAttribute('data-dot'));
+        render();
+      });
+    });
+
+    render();
+  })();
+</script>

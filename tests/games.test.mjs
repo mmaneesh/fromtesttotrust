@@ -48,3 +48,32 @@ test('every Pack the Context round can be passed, and not by picking everything'
     assert.ok(total(pieces) > room, `round ${index + 1} forces a choice`);
   });
 });
+
+const pickRounds = async (name) => {
+  const source = await read(`src/data/games/entries/${name}.ts`);
+  return source
+    .split(/\n {4}\{\n {6}title: /)
+    .slice(1)
+    .map((round) =>
+      [...round.matchAll(/kind: '(need|extra|harm)'/g)].map((m) => m[1]),
+    );
+};
+
+test('every Build the Harness round has safeguards to add and one that blocks the job', async () => {
+  const rounds = await pickRounds('build-the-harness');
+  assert.equal(rounds.length, 8);
+  rounds.forEach((kinds, index) => {
+    assert.ok(kinds.includes('need'), `round ${index + 1} has a safeguard`);
+    assert.ok(kinds.includes('extra'), `round ${index + 1} has a weak choice`);
+    assert.equal(kinds.filter((k) => k === 'harm').length, 1);
+  });
+});
+
+test('every Skill, Sub-agent or Agent round has one best fit out of three', async () => {
+  const rounds = await pickRounds('skill-or-agent');
+  assert.equal(rounds.length, 8);
+  rounds.forEach((kinds) => {
+    assert.equal(kinds.length, 3);
+    assert.equal(kinds.filter((k) => k === 'need').length, 1);
+  });
+});

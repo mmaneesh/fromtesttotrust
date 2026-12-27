@@ -1,0 +1,27 @@
+---
+import SectionLayout from '../../layouts/SectionLayout.astro';
+import PickGame from '../../components/PickGame.astro';
+import { harnessGame } from '../../data/games/entries/build-the-harness';
+import { siteOrigin } from '../../lib/seo';
+
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@type': 'LearningResource',
+  name: harnessGame.title,
+  description: harnessGame.description,
+  url: `${siteOrigin(Astro.site)}/games/build-the-harness`,
+  learningResourceType: 'Game',
+  author: { '@type': 'Person', name: 'Maneesh Maddala' },
+};
+---
+
+<SectionLayout
+  title="Build the Harness | Maneesh Maddala"
+  description={harnessGame.description}
+  structuredData={structuredData}
+  mainClass="game"
+>
+  <h1 class="sr">{harnessGame.title}</h1>
+  <a class="back" href="/games">← All games</a>
+  <PickGame game={harnessGame} />
+</SectionLayout>

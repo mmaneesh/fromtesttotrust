@@ -32,7 +32,7 @@ export const aboutData = {
       keyPoints: [
         {
           label: 'Use tools directly',
-          text: 'Use Playwright or Cypress directly without wrapper layers.',
+          text: 'Use Playwright directly without wrapper layers.',
         },
         {
           label: 'Test at the right level',

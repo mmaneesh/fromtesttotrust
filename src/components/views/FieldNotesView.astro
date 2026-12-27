@@ -21,103 +21,7 @@ const chapterSubs = [
       so teams can trust what they ship. Across fintech, insurance and
       enterprise platforms, I find hidden risk early.
     </p>
-
-    <div class="teaser gcard">
-      <div class="game-head">
-        <span>GAME · CATCH THE FAKE PASS</span>
-        <span class="game-dots" role="img" aria-label="Round 1 of 12">
-          {Array.from({ length: 12 }, () => <i />)}
-        </span>
-      </div>
-      <div class="game-body">
-        <p class="game-q">The test says PASS. Would you ship it?</p>
-        <div class="bub me">
-          <small>Customer</small>
-          Please cancel order 5512.
-        </div>
-        <div class="game-bot">
-          <div class="gbot">
-            <svg viewBox="0 0 100 100" aria-hidden="true">
-              <path
-                d="M22 100q0-26 28-26t28 26z"
-                fill="var(--rule)"
-                stroke="var(--ink)"
-                stroke-width="3"></path>
-              <path d="M50 28V16" stroke="var(--ink)" stroke-width="3"></path>
-              <circle cx="50" cy="13" r="5" fill="var(--fill)"></circle>
-              <rect
-                x="22"
-                y="28"
-                width="56"
-                height="46"
-                rx="15"
-                fill="var(--surf)"
-                stroke="var(--ink)"
-                stroke-width="3"></rect>
-              <g fill="var(--ink)">
-                <circle cx="38" cy="50" r="5"></circle>
-                <circle cx="62" cy="50" r="5"></circle>
-              </g>
-              <g
-                fill="none"
-                stroke="var(--ink)"
-                stroke-width="3"
-                stroke-linecap="round"
-              >
-                <path d="M40 62q10 9 20 0"></path>
-              </g>
-              <path
-                d="M22 50V40a28 28 0 0 1 56 0v10"
-                fill="none"
-                stroke="var(--ink)"
-                stroke-width="5"></path>
-              <rect
-                x="14"
-                y="44"
-                width="12"
-                height="20"
-                rx="6"
-                fill="var(--fill)"></rect>
-              <rect
-                x="74"
-                y="44"
-                width="12"
-                height="20"
-                rx="6"
-                fill="var(--fill)"></rect>
-            </svg>
-          </div>
-          <div class="bub bot">
-            <small>Shop support bot</small>
-            Sorry, your order can’t be cancelled right now.
-          </div>
-        </div>
-        <div class="game-check">
-          <p>The check: the reply contains the word “cancelled”.</p>
-          <strong class="gstamp" id="teaser-stamp">PASS</strong>
-        </div>
-        <div class="game-btns" id="teaser-btns">
-          <button type="button" class="game-pick" id="teaser-trust">
-            Ship it
-          </button>
-          <button type="button" class="game-pick" id="teaser-doubt">
-            Block it
-          </button>
-        </div>
-        <p class="game-result" id="teaser-result" role="status" hidden></p>
-        <a
-          class="btn fill"
-          id="teaser-next"
-          href="/games/trust-the-pass?round=2"
-          hidden
-        >
-          Play round 2 of 12 →
-        </a>
-        <a class="game-all" id="teaser-all" href="/games/trust-the-pass"
-          >See all 12 rounds</a
-        >
-      </div>
-    </div>
+    <p><a class="acc" href="/experience">See my experience →</a></p>
   </div>
 
   <figure>
@@ -141,6 +45,76 @@ const chapterSubs = [
     </figcaption>
   </figure>
 </div>
+
+<section class="pad">
+  <div class="head">
+    <h2>In Practice</h2>
+    <p class="m muted">AI SYSTEMS &amp; GAMES</p>
+  </div>
+  <div class="pgrid">
+    <article class="pcard">
+      <p class="m acc">AI SYSTEMS · 7 ARCHITECTURES</p>
+      <h3>Production AI systems for evals, routing and testing</h3>
+      <p class="muted">
+        From sandboxed multi-agent delivery to automated defect triage and brand
+        governance.
+      </p>
+      <ul class="plist">
+        <li>
+          <a href="/ai-systems/litellm-gateway"
+            >Dev Loop: Sandboxed Multi-Agent Platform <i aria-hidden="true">→</i
+            ></a
+          >
+        </li>
+        <li>
+          <a href="/ai-systems/multi-agent-sdlc"
+            >Human-Guided Agentic Test Pipeline <i aria-hidden="true">→</i></a
+          >
+        </li>
+        <li>
+          <a href="/ai-systems/defect-triaging-agent"
+            >Defect Triaging Agent <i aria-hidden="true">→</i></a
+          >
+        </li>
+      </ul>
+      <div class="pactions">
+        <a class="btn" href="/ai-systems">View all 7 systems →</a>
+      </div>
+    </article>
+
+    <article class="pcard">
+      <p class="m acc">GAMES · 5 AI TOPICS</p>
+      <h3>Would you trust this PASS?</h3>
+      <p class="muted">Try one now. It takes a few seconds.</p>
+      <div class="bub bot">
+        <small>Shop support bot, asked to cancel an order</small>
+        Sorry, your order can’t be cancelled right now.
+      </div>
+      <div class="pcheck">
+        <p>The check: the reply contains the word “cancelled”.</p>
+        <strong class="gstamp" id="teaser-stamp">PASS</strong>
+      </div>
+      <p class="game-result" id="teaser-result" role="status" hidden></p>
+      <div class="pactions">
+        <div class="ppicks" id="teaser-btns">
+          <button type="button" class="btn" id="teaser-trust">Trust it</button>
+          <button type="button" class="btn" id="teaser-doubt">
+            Don’t trust it
+          </button>
+        </div>
+        <a
+          class="btn fill"
+          id="teaser-next"
+          href="/games/trust-the-pass?round=2"
+          hidden
+        >
+          Play round 2 of 12 →
+        </a>
+        <a class="btn" href="/games">All 5 games →</a>
+      </div>
+    </article>
+  </div>
+</section>
 
 <section class="pad">
   <div class="head">
@@ -176,7 +150,6 @@ const chapterSubs = [
     function reveal(goodCall) {
       get('teaser-stamp')?.classList.add('no');
       get('teaser-btns').hidden = true;
-      get('teaser-all').hidden = true;
       get('teaser-next').hidden = false;
       if (result) {
         result.hidden = false;

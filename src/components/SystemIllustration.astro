@@ -9,6 +9,55 @@ const { systemId } = Astro.props;
 ---
 
 {
+  systemId === 'playwright-ai-workbench' && (
+    <svg viewBox="0 0 360 156" preserveAspectRatio="xMidYMid meet">
+      <path class="line" d="M80 70H126M182 70H246M281 90V118H154V90" />
+      <path class="accent" d="M84 70H122M186 70H242" />
+      <rect class="outline" x="30" y="50" width="50" height="40" rx="4" />
+      <rect class="outline" x="126" y="50" width="56" height="40" rx="4" />
+      <rect class="outline" x="246" y="50" width="70" height="40" rx="4" />
+      <circle class="dot" cx="55" cy="70" r="5" />
+      <circle class="dot" cx="154" cy="70" r="5" />
+      <path class="check" d="M270 70L277 77L292 62" />
+      <text class="label" x="30" y="38">
+        ASK
+      </text>
+      <text class="label" x="126" y="38">
+        WRITE
+      </text>
+      <text class="label" x="246" y="38">
+        PASS
+      </text>
+      <text class="label" x="176" y="138">
+        HEAL
+      </text>
+    </svg>
+  )
+}
+{
+  systemId === 'evalbase' && (
+    <svg viewBox="0 0 360 156" preserveAspectRatio="xMidYMid meet">
+      <path class="line" d="M40 118H320" />
+      <path class="accent" d="M60 104L160 74L260 44" />
+      <rect class="outline" x="36" y="88" width="50" height="30" rx="4" />
+      <rect class="outline" x="136" y="60" width="50" height="58" rx="4" />
+      <rect class="outline" x="236" y="32" width="70" height="86" rx="4" />
+      <circle class="dot" cx="60" cy="104" r="5" />
+      <circle class="dot" cx="160" cy="74" r="5" />
+      <path class="check" d="M258 52L268 62L286 42" />
+      <text class="label" x="36" y="138">
+        1 CHECK
+      </text>
+      <text class="label" x="136" y="138">
+        10
+      </text>
+      <text class="label" x="236" y="138">
+        VERDICT
+      </text>
+    </svg>
+  )
+}
+{
   systemId === 'multi-agent-sdlc' && (
     <svg viewBox="0 0 360 156" preserveAspectRatio="xMidYMid meet">
       <path

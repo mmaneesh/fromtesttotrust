@@ -42,7 +42,7 @@ test('AI system cards show a plain blurb, not the first-person brief summary', a
   const blurbs = [...systems.matchAll(/\n {4}blurb:\n {6}'([^']+)'/g)].map(
     ([, b]) => b,
   );
-  assert.equal(blurbs.length, 7, 'every system needs a blurb');
+  assert.equal(blurbs.length, 9, 'every system needs a blurb');
   for (const blurb of blurbs) {
     assert.doesNotMatch(blurb, /^(Built|To address it|I built|My team built)/);
     assert.ok(
@@ -226,7 +226,7 @@ test('architecture diagrams get a shared hover flow enhancer without rewriting t
   assert.match(enhancer, /\[class\*=['"]node['"]\]/);
   assert.match(enhancer, /\[class\*=['"]edge['"]\]/);
   assert.match(enhancer, /flow-active/);
-  assert.match(enhancer, /flow-arrow-overlays/);
+  assert.match(enhancer, /edge\.after\(overlay\)/);
   assert.match(enhancer, /classList\.add\('flow-arrow-overlay'\)/);
   assert.match(enhancer, /cloneNode\(true\)/);
   assert.doesNotMatch(enhancer, /flow-marker-active/);

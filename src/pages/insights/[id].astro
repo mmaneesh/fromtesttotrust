@@ -163,18 +163,22 @@ const structuredData = [
         )
       }
 
-      <div class="try">
-        <h2>Test your AI feature</h2>
-        <p>EvalBase takes you from one real answer to an eval set.</p>
-        <a
-          class="btn"
-          href="https://github.com/mmaneesh/EvalBase"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Get EvalBase ↗
-        </a>
-      </div>
+      {
+        event.id === 'guardrails-and-evals' && (
+          <div class="try">
+            <h2>Test your AI feature</h2>
+            <p>EvalBase takes you from one real answer to an eval set.</p>
+            <a
+              class="btn"
+              href="https://github.com/mmaneesh/EvalBase"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Get EvalBase ↗
+            </a>
+          </div>
+        )
+      }
     </aside>
   </div>
 </SectionLayout>

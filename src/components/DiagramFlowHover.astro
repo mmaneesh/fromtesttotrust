@@ -24,11 +24,12 @@
     stroke-width: 1.5;
   }
 
-  svg[data-flow-hover] .flow-arrow-overlays {
-    pointer-events: none;
+  svg[data-flow-hover].flow-focus path.flow-arrow-overlay.flow-arrow-overlay {
+    opacity: 1;
   }
 
   svg[data-flow-hover] .flow-arrow-overlay {
+    pointer-events: none;
     fill: none;
     stroke: rgb(var(--accent));
     stroke-width: 1.5;
@@ -109,26 +110,20 @@
     const d = edge.getAttribute('d');
     if (!markerEnd || !d) return;
 
-    let overlays = svg.querySelector<SVGGElement>('.flow-arrow-overlays');
-    if (!overlays) {
-      overlays = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-      overlays.classList.add('flow-arrow-overlays');
-      overlays.setAttribute('aria-hidden', 'true');
-      svg.append(overlays);
-    }
-
     const overlay = document.createElementNS(
       'http://www.w3.org/2000/svg',
       'path',
     );
     overlay.classList.add('flow-arrow-overlay');
+    overlay.setAttribute('aria-hidden', 'true');
     overlay.setAttribute('d', d);
     overlay.setAttribute('fill', 'none');
     overlay.setAttribute('stroke', 'rgb(var(--accent))');
     overlay.setAttribute('stroke-width', '1.5');
     overlay.setAttribute('stroke-dasharray', '8 10');
     overlay.setAttribute('marker-end', markerEnd);
-    overlays.append(overlay);
+    // Right after its own line, so labels and boxes stay on top of it.
+    edge.after(overlay);
   };
 
   const initialiseFlowHover = () => {
@@ -158,7 +153,9 @@
         svg
           .querySelectorAll<SVGMarkerElement>('marker.flow-arrow-marker')
           .forEach((marker) => marker.remove());
-        svg.querySelector('.flow-arrow-overlays')?.remove();
+        svg
+          .querySelectorAll('.flow-arrow-overlay')
+          .forEach((overlay) => overlay.remove());
         nodes.forEach((node) => node.classList.remove('flow-related'));
       };
 

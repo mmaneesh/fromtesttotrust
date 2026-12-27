@@ -18,20 +18,23 @@ export const careerTimeline: CareerCompany[] = [
     isCurrent: true,
     roles: [
       {
-        title: 'Principal SDET Engineer',
+        title: 'Principal SDET',
         period: 'Jan 2025 - Present',
         highlights: [
           "Lead enterprise-wide test automation strategy across UI, API, and performance testing for Morningstar, Inc.'s digital products, embedding quality as a shared cross-functional responsibility.",
           'Build production AI systems for Jira-based test planning, model routing, evaluation, and guardrails, plus tools used by Marketing Ops, SEO, Accessibility, and Content teams.',
           'Caught a critical integration failure during testing of a major marketing campaign where form submissions silently failed to reach downstream systems; escalated and drove a fix within 24 hours, protecting roughly 20% of expected campaign leads.',
           'Identified synthetic bot traffic inflating Google Analytics metrics by 50-60%; partnered with Ops to implement WAF rules that blocked bad traffic while preserving genuine user data, restoring analytics integrity.',
+          'Built Playwright AI Workbench, an agentic Playwright framework: a coding agent explores the app, agrees in plain words what “correct” means, then writes and runs the tests. A person decides what merges.',
+          'Added guardrails in code (no fixed waits, no XPath, lint, format and type checks). When a test starts failing, the agent fixes the test, asks, or flags the app, and never loosens a check.',
+          'Built EvalBase, a skill any team can use to get started with AI evals and write baseline evals, ending in a clear release verdict.',
         ],
       },
       {
         title: 'Lead Software Development Engineer in Test (Lead SDET)',
         period: 'Aug 2022 - Dec 2024',
         highlights: [
-          'Reduced regression feedback loops from days to hours by architecting standardized multi-framework automation suites (Playwright, Cypress, Nightwatch, Selenium).',
+          'Reduced regression feedback loops from days to hours by architecting standardized Playwright automation suites.',
           'Built API test coverage with Playwright, RestAssured, Postman, and Newman for critical financial data services.',
         ],
       },
@@ -47,7 +50,7 @@ export const careerTimeline: CareerCompany[] = [
   },
   {
     company: 'CSG',
-    location: 'United States',
+    location: 'Chicago, IL',
     roles: [
       {
         title: 'Test Automation Engineer II → Senior Test Automation Engineer',

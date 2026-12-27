@@ -8,20 +8,13 @@ const readSource = (path) => readFile(new URL(path, root), 'utf8');
 test('insight cards contain only community, title, description, and brief link', async () => {
   const view = await readSource('src/components/views/SpeakingView.astro');
 
-  assert.match(view, /divide-y divide-line border-t border-line/);
-  assert.doesNotMatch(view, /border-y border-line/);
-  assert.match(view, /sm:grid-cols-\[minmax\(9rem,0\.28fr\)_minmax\(0,1fr\)\]/);
-  assert.doesNotMatch(view, /sm:grid-cols-2/);
-  assert.match(view, /event\.organization/);
-  assert.match(view, /event\.title/);
-  assert.match(view, /event\.abstract/);
-  assert.match(
-    view,
-    /event\.kind === 'article' \? 'Read article →' : 'View brief →'/,
-  );
-  assert.doesNotMatch(view, /event\.format/);
-  assert.doesNotMatch(view, /event\.subtitle/);
-  assert.doesNotMatch(view, /event\.deckUrl/);
+  assert.match(view, /class="post"/);
+  assert.match(view, /entry\.organization/);
+  assert.match(view, /entry\.title/);
+  assert.match(view, /entry\.abstract/);
+  assert.match(view, /isArticle \? 'Read article' : 'View brief'/);
+  assert.doesNotMatch(view, /entry\.subtitle/);
+  assert.doesNotMatch(view, /entry\.deckUrl/);
   assert.doesNotMatch(view, /Open Slides/);
 });
 
@@ -86,20 +79,12 @@ test('Playwright reliability insight is published with marketing-system examples
   assert.match(detailPage, /codeToHtml/);
   assert.match(detailPage, /one-dark-pro/);
   assert.match(detailPage, /github-light/);
-  assert.match(detailPage, /--shiki-dark-bg/);
   assert.match(detailPage, /replace\(\/background-color/);
   assert.match(detailPage, /section\.flow/);
   assert.match(detailPage, /set:html=\{section\.highlightedCode\}/);
-  assert.match(detailPage, /justify-items-center/);
-  assert.match(
-    detailPage,
-    /class="example-surface overflow-x-auto border border-line/,
-  );
+  assert.match(detailPage, /class="flow"/);
   assert.match(detailPage, /event\.deckUrl &&/);
-  assert.match(
-    view,
-    /event\.kind === 'article' \? 'Read article →' : 'View brief →'/,
-  );
+  assert.match(view, /isArticle \? 'Read article' : 'View brief'/);
   assert.match(
     insightsPage,
     /Notes from the work: how we test, build AI systems, and make release\s+decisions with evidence we can trust\./,
@@ -122,19 +107,22 @@ test('API testing insight uses a marketing-data flow and complete API examples',
 });
 
 test('scrollable insight examples keep their background across the full code width', async () => {
-  const detailPage = await readSource('src/pages/insights/[id].astro');
+  const css = await readSource('src/styles/global.css');
 
+  assert.match(css, /\.app \.read pre\s*\{[\s\S]*overflow:\s*auto/);
   assert.match(
-    detailPage,
-    /\.example-surface :global\(\.shiki\) \{\s*min-width: max-content;/,
+    css,
+    /\.app \.read pre\.shiki\s*\{[\s\S]*background-color:\s*var\(--surf\)/,
   );
-  assert.match(detailPage, /background: inherit;/);
 });
 
 test('insight detail content can shrink around long code examples', async () => {
-  const detailPage = await readSource('src/pages/insights/[id].astro');
+  const css = await readSource('src/styles/global.css');
 
-  assert.match(detailPage, /class="flex-1 min-w-0 w-full max-w-\[1440px\]/);
+  assert.match(
+    css,
+    /grid-template-columns:\s*minmax\(0,\s*720px\)\s*minmax\(0,\s*1fr\)/,
+  );
 });
 
 test('output format insight explains each format with a sample', async () => {

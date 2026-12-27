@@ -1,6 +1,6 @@
 export const aboutData = {
   introduction:
-    'Over 15+ years, my work has evolved from hands-on testing to automation architecture and building trustworthy AI systems. Today, as a Principal SDET Engineer, I build evaluation harnesses, guardrails, and human-guided agent workflows that turn quality from a final checkpoint into evidence that systems deliver real value. Across fintech, insurance, and enterprise platforms, I uncover hidden risk, challenge assumptions early, and engineer trust into how software is designed and delivered.',
+    'Over 17+ years, my work has evolved from hands-on testing to automation architecture and building trustworthy AI systems. Today, as a Principal SDET, I build evaluation harnesses, guardrails, and human-guided agent workflows that turn quality from a final checkpoint into evidence that systems deliver real value. Across fintech, insurance, and enterprise platforms, I uncover hidden risk, challenge assumptions early, and engineer trust into how software is designed and delivered.',
   evolutionStages: [
     {
       era: 'Exploratory & Manual Testing',

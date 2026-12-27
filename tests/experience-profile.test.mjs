@@ -104,22 +104,20 @@ test('home navigation keeps the brand mark compact and Connect readable through 
 });
 
 test('site chrome uses a 1440px shell with full-bleed navigation and footer rules', async () => {
-  const [home, dock, header, footer] = await Promise.all([
-    readSource('src/pages/index.astro'),
-    readSource('src/components/ViewSwitcherDock.astro'),
+  const [layout, header, footer, css] = await Promise.all([
+    readSource('src/layouts/SectionLayout.astro'),
     readSource('src/components/Header.astro'),
     readSource('src/components/Footer.astro'),
+    readSource('src/styles/global.css'),
   ]);
 
-  assert.match(home, /<ViewSwitcherDock \/>\s*<main[\s\S]*max-w-\[1440px\]/);
+  assert.match(layout, /<Header \/>\s*<main id="main-content"/);
+  assert.match(header, /class="top"/);
+  assert.match(footer, /<footer>/);
+  assert.match(css, /\.app main\s*\{[\s\S]*max-width:\s*1440px/);
   assert.match(
-    dock,
-    /\.view-switcher \{\s*background: rgb\(var\(--canvas\)\);\s*border-bottom: 1px solid rgb\(var\(--line\)\);/,
+    css,
+    /\.top\s*\{[\s\S]*border-bottom:\s*1px solid var\(--rule\)/,
   );
-  assert.match(header, /max-w-\[1440px\]/);
-  assert.match(
-    footer,
-    /class="w-full border-t border-line bg-canvas py-7 mt-auto"/,
-  );
-  assert.match(footer, /max-w-\[1440px\]/);
+  assert.match(css, /footer\s*\{[\s\S]*border-top:\s*1px solid var\(--rule\)/);
 });

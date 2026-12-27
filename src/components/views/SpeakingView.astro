@@ -1,43 +1,76 @@
 ---
 import { insightEntries } from '../../data/insights';
 
-const visibleInsights = insightEntries.filter(
+const publishedInsights = insightEntries.filter(
   (entry) => entry.published !== false,
+);
+const visibleInsights = [...publishedInsights].sort(
+  (a, b) => Date.parse(b.date) - Date.parse(a.date),
 );
 ---
 
-<section class="w-full py-8 sm:py-10">
-  <header class="mb-8">
-    <h1 class="type-page-title text-foreground">Insights</h1>
-    <p class="type-lead mt-3">
-      Notes from the work: how we test, build AI systems, and make release
-      decisions with evidence we can trust.
-    </p>
-  </header>
+<h1>Insights</h1>
+<p class="lead">
+  Notes from the work: how we test, build AI systems, and make release decisions
+  with evidence we can trust.
+</p>
 
-  <div class="divide-y divide-line border-t border-line">
-    {
-      visibleInsights.map((event) => (
-        <article class="grid gap-4 py-8 first:pt-7 sm:grid-cols-[minmax(9rem,0.28fr)_minmax(0,1fr)] sm:gap-10">
-          <p class="type-label pt-1 text-accent">{event.organization}</p>
+<div class="row" role="group" aria-label="Filter insights">
+  <button type="button" class="btn fill" data-filter="all" aria-pressed="true">
+    All
+  </button>
+  <button type="button" class="btn" data-filter="article" aria-pressed="false">
+    Articles
+  </button>
+  <button type="button" class="btn" data-filter="talk" aria-pressed="false">
+    Talks
+  </button>
+</div>
+
+<div id="insights-list">
+  {
+    visibleInsights.map((entry) => {
+      const isArticle = entry.format === 'Article';
+      return (
+        <article class="post" data-kind={isArticle ? 'article' : 'talk'}>
+          <p class="m acc">
+            {entry.organization}
+            <br />
+            {entry.date}
+          </p>
           <div>
-            <a href={`/insights/${event.id}`} class="group/title block">
-              <h2 class="type-h2 text-foreground transition-colors group-hover/title:text-accent">
-                {event.title}
-              </h2>
-            </a>
-            <p class="type-body mt-3 text-body">{event.abstract}</p>
-            <a
-              href={`/insights/${event.id}`}
-              class="mt-5 inline-flex text-[15px] font-mono font-semibold text-accent underline-offset-4 transition-colors hover:text-foreground hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-            >
-              <span>
-                {event.kind === 'article' ? 'Read article →' : 'View brief →'}
-              </span>
+            <a class="post-link" href={`/insights/${entry.id}`}>
+              <h2>{entry.title}</h2>
+              <p class="post-summary">{entry.abstract}</p>
+              <p class="m acc vb">
+                {isArticle ? 'Read article' : 'View brief'} <i>→</i>
+              </p>
             </a>
           </div>
         </article>
-      ))
-    }
-  </div>
-</section>
+      );
+    })
+  }
+</div>
+
+<script is:inline>
+  (() => {
+    const buttons = document.querySelectorAll('[data-filter]');
+    const posts = document.querySelectorAll('#insights-list .post');
+
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const filter = btn.getAttribute('data-filter') || 'all';
+        buttons.forEach((b) => {
+          const active = b === btn;
+          b.classList.toggle('fill', active);
+          b.setAttribute('aria-pressed', active ? 'true' : 'false');
+        });
+        posts.forEach((post) => {
+          const kind = post.getAttribute('data-kind');
+          post.hidden = filter !== 'all' && kind !== filter;
+        });
+      });
+    });
+  })();
+</script>

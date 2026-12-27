@@ -1,39 +1,20 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
-import Header from '../components/Header.astro';
-import Footer from '../components/Footer.astro';
+import SectionLayout from '../layouts/SectionLayout.astro';
 ---
 
-<BaseLayout
+<SectionLayout
   title="Page not found | Maneesh Maddala"
   description="This page could not be found."
+  mainClass="pad"
 >
   <Fragment slot="head">
     <meta name="robots" content="noindex" />
   </Fragment>
 
-  <Header />
-
-  <main
-    id="main-content"
-    class="flex-1 w-full max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 py-24 sm:py-32"
-  >
-    <p class="font-mono text-xs uppercase tracking-[0.2em] text-accent mb-4">
-      404
-    </p>
-    <h1 class="type-page-title text-foreground mb-5">
-      This page could not be found.
-    </h1>
-    <p class="text-base text-body leading-relaxed mb-8 max-w-[520px]">
-      The link may be broken or the page may have moved.
-    </p>
-    <a
-      href="/"
-      class="inline-flex items-center gap-2 text-sm font-mono font-semibold text-accent hover:text-foreground transition-colors"
-    >
-      <span>← Back to home</span>
-    </a>
-  </main>
-
-  <Footer />
-</BaseLayout>
+  <p class="m acc">404</p>
+  <h1>This page could not be found.</h1>
+  <p class="lead">The link may be broken or the page may have moved.</p>
+  <div class="row">
+    <a href="/" class="btn fill">← Back to home</a>
+  </div>
+</SectionLayout>

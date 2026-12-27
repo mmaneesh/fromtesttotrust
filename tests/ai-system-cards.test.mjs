@@ -282,9 +282,9 @@ test('brief pages use a continuous article layout instead of card surfaces', asy
   for (const brief of [systemBrief, speakingBrief]) {
     assert.doesNotMatch(brief, /rounded-2xl/);
     assert.doesNotMatch(brief, /bg-\[#0B0F19\]/);
-    assert.match(brief, /text-body/);
+    assert.match(brief, /class="read"/);
   }
-  assert.match(speakingBrief, /border-line/);
+  assert.match(speakingBrief, /mainClass="pad doc"/);
 
   assert.match(
     systemBrief,
@@ -293,7 +293,7 @@ test('brief pages use a continuous article layout instead of card surfaces', asy
   assert.doesNotMatch(systemBrief, /\{system\.category\}/);
   assert.doesNotMatch(systemBrief, /max-w-3xl/);
   assert.doesNotMatch(speakingBrief, /max-w-3xl/);
-  assert.match(systemBrief, /sm:text-\[42px\]/);
+  assert.match(systemBrief, /<h1>\{system\.title\}<\/h1>/);
 
   const systems = await readSource('src/data/ai-systems.ts');
   assert.match(
@@ -312,7 +312,7 @@ test('brief pages use a continuous article layout instead of card surfaces', asy
     systemBrief,
     /system\.architecture\.map\(\(arch\) => <li>/,
   );
-  assert.doesNotMatch(systemBrief, /system\.impact\.map\(\(item\) => <li>/);
+  assert.match(systemBrief, /system\.impact\.map\(\(item\) => <li>/);
   assert.doesNotMatch(systemBrief, /Principal SDET Engineer/);
   assert.doesNotMatch(systemBrief, /footer class="mt-14 pt-8 border-t/);
   assert.doesNotMatch(systemBrief, /All systems/);

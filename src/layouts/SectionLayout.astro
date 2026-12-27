@@ -1,15 +1,16 @@
 ---
 import BaseLayout from './BaseLayout.astro';
-import ViewSwitcherDock from '../components/ViewSwitcherDock.astro';
+import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 
 interface Props {
   title: string;
   description: string;
   structuredData?: unknown;
+  mainClass?: string;
 }
 
-const { title, description, structuredData } = Astro.props;
+const { title, description, structuredData, mainClass = 'pad' } = Astro.props;
 ---
 
 <BaseLayout title={title} description={description}>
@@ -23,16 +24,9 @@ const { title, description, structuredData } = Astro.props;
       </Fragment>
     )
   }
-  <ViewSwitcherDock />
-
-  <main
-    id="main-content"
-    class="mx-auto w-full max-w-[1440px] flex-1 px-4 sm:px-8 lg:px-12"
-  >
-    <div class="mx-auto min-h-[500px] max-w-[1440px] pt-3 sm:pt-4">
-      <slot />
-    </div>
+  <Header />
+  <main id="main-content" class={mainClass}>
+    <slot />
   </main>
-
   <Footer />
 </BaseLayout>

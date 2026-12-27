@@ -1,37 +1,211 @@
 ---
-import { siteConfig } from '../data/site-config';
 import BrandMark from './BrandMark.astro';
 import ConnectModal from './ConnectModal.astro';
-import ThemeToggle from './ThemeToggle.astro';
+
+const rawPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
+
+const navItems = [
+  {
+    href: '/',
+    label: 'About',
+    icon: 'M3 11l9-8 9 8M5 10v11h14V10',
+  },
+  {
+    href: '/experience',
+    label: 'Experience',
+    icon: 'M3 8h18v12H3zM9 8V4h6v4',
+  },
+  {
+    href: '/ai-systems',
+    label: 'AI systems',
+    icon: 'M7 12a2 2 0 11-4 0 2 2 0 014 0zM21 5a2 2 0 11-4 0 2 2 0 014 0zM21 19a2 2 0 11-4 0 2 2 0 014 0zM7 11l10-5M7 13l10 5',
+  },
+  {
+    href: '/insights',
+    label: 'Insights',
+    icon: 'M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1v14',
+  },
+  {
+    href: '/games',
+    label: 'Games',
+    icon: 'M7 7h10a5 5 0 010 11H7A5 5 0 017 7zM7 10v5M5 12.5h4M16 12h.1',
+  },
+];
+
+function isActive(href: string): boolean {
+  if (href === '/') return rawPath === '/';
+  return rawPath === href || rawPath.startsWith(`${href}/`);
+}
 ---
 
-<header class="w-full sticky top-0 z-40 bg-canvas border-b border-line">
-  <div
-    class="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 h-16 flex items-center justify-between"
-  >
-    <a
-      href="/"
-      class="inline-flex focus:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-sm"
-      aria-label="From Test to Trust"
+<header class="top" id="site-header">
+  <a href="/" class="brand-link">
+    <span class="sr">From Test to Trust</span>
+    <BrandMark />
+  </a>
+
+  <nav id="main-nav" aria-label="Main">
+    {
+      navItems.map((item) => {
+        const active = isActive(item.href);
+        return (
+          <a
+            href={item.href}
+            class={`nb${active ? ' on' : ''}`}
+            aria-current={active ? 'page' : undefined}
+          >
+            <span class="ic">
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                aria-hidden="true"
+              >
+                <path d={item.icon} />
+              </svg>
+            </span>
+            <span>{item.label}</span>
+          </a>
+        );
+      })
+    }
+  </nav>
+
+  <div class="actions">
+    <button
+      type="button"
+      class="theme"
+      id="theme-toggle"
+      aria-label="Switch to light mode"
+      title="Switch to light mode"
     >
-      <BrandMark class="w-[100px] h-auto" />
-    </a>
-    <div class="flex items-center gap-2">
-      <ThemeToggle />
-      <a
-        href={`mailto:${siteConfig.email}`}
-        data-open-connect
-        aria-haspopup="dialog"
-        aria-controls="connect-modal"
-        class="inline-flex items-center gap-2 border border-accent rounded-[4px] bg-accent px-4 py-2 text-[12px] font-mono font-semibold uppercase tracking-[0.08em] text-white transition-colors duration-180 hover:bg-transparent hover:text-accent"
+      <svg
+        width="22"
+        height="22"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
       >
-        Connect <span
-          aria-hidden="true"
-          class="inline-block text-[16px] leading-none -translate-y-[0.5px]"
-          >→</span
-        >
-      </a>
-    </div>
+        <path
+          id="theme-icon-path"
+          d="M12 16a4 4 0 100-8 4 4 0 000 8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.500 17.500L19 19M19 5l-1.500 1.5M6.500 17.500L5 19"
+        ></path>
+      </svg>
+    </button>
+
+    <button
+      type="button"
+      class="btn fill connect"
+      data-open-connect
+      aria-haspopup="dialog"
+      aria-controls="connect-modal"
+    >
+      Connect
+    </button>
+
+    <button
+      type="button"
+      class="menu"
+      id="menu-toggle"
+      aria-label="Menu"
+      aria-expanded="false"
+      aria-controls="main-nav"
+    >
+      <svg
+        width="24"
+        height="24"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        stroke-linecap="round"
+        aria-hidden="true"
+      >
+        <path id="menu-icon-path" d="M4 7h16M4 12h16M4 17h16"></path>
+      </svg>
+    </button>
   </div>
 </header>
+
 <ConnectModal />
+
+<script is:inline>
+  (() => {
+    const header = document.getElementById('site-header');
+    const menuBtn = document.getElementById('menu-toggle');
+    const menuPath = document.getElementById('menu-icon-path');
+    const themeBtn = document.getElementById('theme-toggle');
+    const themePath = document.getElementById('theme-icon-path');
+
+    const SUN_PATH =
+      'M12 16a4 4 0 100-8 4 4 0 000 8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.500 17.500L19 19M19 5l-1.500 1.5M6.500 17.500L5 19';
+    const MOON_PATH = 'M20 14.5A8 8 0 019.5 4a8 8 0 1010.500 10.5z';
+    const MENU_OPEN_PATH = 'M4 7h16M4 12h16M4 17h16';
+    const MENU_CLOSE_PATH = 'M6 6l12 12M18 6L6 18';
+
+    function syncThemeUI() {
+      const isLight = document.documentElement.dataset.theme === 'light';
+      if (themeBtn) {
+        const label = isLight ? 'Switch to dark mode' : 'Switch to light mode';
+        themeBtn.setAttribute('aria-label', label);
+        themeBtn.setAttribute('title', label);
+      }
+      if (themePath) {
+        themePath.setAttribute('d', isLight ? MOON_PATH : SUN_PATH);
+      }
+    }
+
+    syncThemeUI();
+
+    themeBtn?.addEventListener('click', () => {
+      const isLight = document.documentElement.dataset.theme === 'light';
+      const next = isLight ? 'dark' : 'light';
+      document.documentElement.dataset.theme = next;
+      try {
+        localStorage.setItem('theme', next);
+      } catch {
+        // Ignore storage errors in restricted environments.
+      }
+      syncThemeUI();
+    });
+
+    function setMenuOpen(open) {
+      if (!header || !menuBtn) return;
+      header.classList.toggle('open', open);
+      menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (menuPath) {
+        menuPath.setAttribute('d', open ? MENU_CLOSE_PATH : MENU_OPEN_PATH);
+      }
+    }
+
+    menuBtn?.addEventListener('click', () => {
+      const open = !header?.classList.contains('open');
+      setMenuOpen(open);
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && header?.classList.contains('open')) {
+        setMenuOpen(false);
+        menuBtn?.focus();
+      }
+    });
+
+    document.addEventListener('click', (e) => {
+      if (
+        header?.classList.contains('open') &&
+        e.target instanceof Node &&
+        !header.contains(e.target)
+      ) {
+        setMenuOpen(false);
+      }
+    });
+  })();
+</script>

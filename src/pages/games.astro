@@ -1,21 +1,59 @@
 ---
 import SectionLayout from '../layouts/SectionLayout.astro';
-import GameEngine from '../components/GameEngine.astro';
-import type { GameDefinition } from '../data/games/types';
+import { gameCatalog, laterGames } from '../data/games/catalog';
+import { siteOrigin } from '../lib/seo';
 
-const gameModules = import.meta.glob<{ game: GameDefinition }>(
-  '../data/games/entries/*.ts',
-  { eager: true },
-);
-const games = Object.values(gameModules).map((m) => m.game);
-const activeGame = games[0];
+const site = siteOrigin(Astro.site);
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: 'AI testing games',
+  itemListElement: gameCatalog
+    .filter((entry) => entry.href)
+    .map((entry, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      name: entry.title,
+      url: `${site}${entry.href}`,
+    })),
+};
 ---
 
 <SectionLayout
-  title="Games — Maneesh Maddala | From Test to Trust"
-  description="Interactive evaluation and quality engineering games: Would you trust this PASS?"
-  mainClass="game"
+  title="Games | Maneesh Maddala"
+  description="Short games that teach one AI testing skill each: evals, prompt engineering, context engineering and harness engineering."
+  structuredData={structuredData}
+  mainClass="pad"
 >
-  <h1 class="sr">{activeGame.title}</h1>
-  <GameEngine game={activeGame} />
+  <h1>Games</h1>
+  <p class="lead">
+    Short rounds that teach one AI testing skill each. About 5 minutes a game.
+  </p>
+
+  <ol class="glist">
+    {
+      gameCatalog.map((entry, index) => (
+        <li>
+          <span class="m muted">{String(index + 1).padStart(2, '0')}</span>
+          <div class="glist-name">
+            <h2>{entry.title}</h2>
+            <p class="muted">{entry.blurb}</p>
+          </div>
+          <span class="m muted glist-topic">{entry.topic}</span>
+          {entry.href ? (
+            <a
+              class="btn fill"
+              href={entry.href}
+              aria-label={`Play ${entry.title}`}
+            >
+              Play
+            </a>
+          ) : (
+            <span class="glist-soon muted">Soon</span>
+          )}
+        </li>
+      ))
+    }
+  </ol>
+  <p class="muted">{laterGames}</p>
 </SectionLayout>

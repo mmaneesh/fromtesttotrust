@@ -1042,7 +1042,7 @@ em {
   margin: var(--sp-2) 0 var(--sp-4);
 }
 
-.app .doc .back {
+.app .back {
   display: inline-flex;
   align-items: center;
   margin-bottom: var(--sp-5);
@@ -1053,7 +1053,7 @@ em {
   text-decoration: underline;
 }
 
-.app .doc .back:hover {
+.app .back:hover {
   color: var(--ink);
 }
 
@@ -1240,23 +1240,19 @@ html[data-theme='light'] .shiki span {
 .game {
   flex: 1;
   display: flex;
-  justify-content: center;
-  padding: var(--sp-7) var(--sp-5);
-}
-
-@media (min-width: 701px) {
-  .app .game {
-    padding: var(--sp-8) var(--sp-9) var(--sp-9);
-  }
+  flex-direction: column;
+  padding: var(--sp-8) var(--sp-9);
 }
 
 @media (max-width: 700px) {
   .game {
-    padding: var(--sp-6) var(--gutter-s);
+    padding: var(--sp-5) var(--gutter-s);
   }
 }
 
 .gwrap {
+  align-self: center;
+  margin-top: var(--sp-6);
   width: 100%;
   max-width: 760px;
   display: flex;
@@ -1271,54 +1267,12 @@ html[data-theme='light'] .shiki span {
 .ground {
   display: flex;
   flex-direction: column;
-  gap: var(--sp-6);
-  margin: auto 0;
+  gap: var(--sp-5);
+  margin-top: var(--sp-6);
 }
 
-.gprog {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: var(--sp-2) var(--sp-6);
-}
-
-.gprog > div {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--sp-1);
-}
-
-.gprog > div > div {
-  display: flex;
-  gap: var(--sp-2);
-}
-
-.app .gdot {
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  border: 1px solid var(--ctl);
-  font: 600 var(--fs-xs) var(--font-mono);
-  text-align: center;
-  color: var(--ink);
-}
-
-.app .gdot.ok {
-  background: var(--ok);
-  border-color: var(--ok);
-  color: var(--on);
-}
-
-.app .gdot.bad {
-  background: var(--fill);
-  border-color: var(--fill);
-  color: var(--on-fill);
-}
-
-.app .gdot.now {
-  outline: 2px solid var(--ink);
-  outline-offset: 2px;
+.gwrap {
+  scroll-margin-top: 80px;
 }
 
 .gtop {
@@ -1540,11 +1494,15 @@ mark {
   align-self: center;
 }
 
+.app .gresult .gnext {
+  align-self: flex-start;
+}
+
 .gsplit {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--sp-9);
-  align-items: flex-start;
+  gap: var(--sp-5);
+  align-items: stretch;
 }
 
 .gsplit > section {
@@ -1552,14 +1510,46 @@ mark {
   flex-direction: column;
   gap: var(--sp-6);
   flex: 1 1 380px;
+  border: 1px solid var(--rule);
+  border-radius: var(--r-l);
+  padding: var(--sp-6);
 }
 
 .gsplit > .gside {
   background: var(--surf);
-  border-top: 4px solid var(--acc);
+  gap: var(--sp-5);
+}
+
+.gresult {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  border: 2px solid var(--acc);
   border-radius: var(--r-l);
   padding: var(--sp-6);
-  gap: var(--sp-5);
+  scroll-margin: var(--sp-5);
+}
+
+.gresult.ok {
+  border-color: var(--ok);
+}
+
+.app .gside .row.mid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-3);
+  margin-top: auto;
+}
+
+.app .gside .row.mid .btn {
+  width: 100%;
+  justify-content: center;
+}
+
+.app .gside > .gnext {
+  align-self: stretch;
+  justify-content: center;
+  margin-top: auto;
 }
 
 .app .gside .gcheck {
@@ -1571,17 +1561,33 @@ mark {
   .app .gsplit {
     gap: var(--sp-6);
   }
-  .app .gsplit > .gside {
-    padding: var(--sp-5) var(--gutter-s);
+  .app .gsplit > section,
+  .app .gresult {
+    padding: var(--sp-5) var(--sp-4);
   }
 }
 
+/* Finish screen */
 .gend {
   display: flex;
   flex-direction: column;
-  gap: var(--sp-4);
-  text-align: center;
-  align-items: center;
+  gap: var(--sp-6);
+}
+
+.gend-cols {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-5);
+}
+
+.gend-box {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  align-items: flex-start;
+  border: 1px solid var(--rule);
+  border-radius: var(--r-l);
+  padding: var(--sp-7);
 }
 
 .gscore {
@@ -1594,37 +1600,226 @@ mark {
   color: var(--muted);
 }
 
-.stats {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--sp-7);
-  border-top: 1px solid var(--rule);
-  padding-top: var(--sp-5);
+.app .app .gend-box .row {
+  align-self: stretch;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: var(--sp-3);
+  margin-top: auto;
 }
 
-.stats strong {
-  display: block;
-  font: 500 var(--fs-2xl) var(--font-editorial);
-  color: var(--acc);
-}
-
-.stats.mid {
+.app .gend-box .row .btn {
+  width: 100%;
   justify-content: center;
+}
+
+.gend-rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
   align-self: stretch;
 }
 
-@media (min-width: 701px) {
-  .app .stats {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
+.app .gend-rows li {
+  display: flex;
+  justify-content: space-between;
+  padding: var(--sp-3) 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.gend-cta {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-5) var(--sp-9);
+  align-items: center;
+  border-top: 1px solid var(--rule);
+  padding-top: var(--sp-6);
+}
+
+.gend-cta > div {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.gend-cta code {
+  font: var(--fs-s) var(--font-mono);
+  background: var(--surf);
+  border-radius: var(--r-m);
+  padding: var(--sp-3) var(--sp-4);
+  overflow-wrap: anywhere;
+}
+
+.gend-note {
+  font-size: var(--fs-xs);
+}
+
+@media (max-width: 700px) {
+  .gend-cols,
+  .gend-cta {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .gend-box {
+    padding: var(--sp-5);
   }
 }
 
-.next {
-  margin-top: auto;
+/* Games list */
+.app .glist {
+  list-style: none;
+  padding: 0;
+  margin: var(--sp-7) 0 var(--sp-6);
   border-top: 1px solid var(--rule);
-  padding-top: var(--sp-4);
+}
+
+.app .glist li {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) 190px 112px;
+  gap: var(--sp-2) var(--sp-5);
+  align-items: center;
+  padding: var(--sp-5) 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.app .glist h2 {
+  margin: 0;
+  font-size: var(--fs-xl);
+}
+
+.app .glist p {
+  margin: var(--sp-1) 0 0;
+}
+
+.glist-soon {
   text-align: center;
+  font-size: var(--fs-s);
+}
+
+@media (max-width: 700px) {
+  .app .glist li {
+    grid-template-columns: 32px minmax(0, 1fr);
+  }
+
+  .glist-topic,
+  .glist li .btn,
+  .glist-soon {
+    grid-column: 2;
+    justify-self: start;
+  }
+}
+
+.app .game .back {
+  align-self: flex-start;
+}
+
+/* Buttons fill their box once the layout stacks */
+@media (max-width: 1000px) {
+  .app .gside .row.mid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .app .gresult .gnext,
+  .app .doc aside .try .btn {
+    align-self: stretch;
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 700px) {
+  .app .glist li .btn {
+    justify-self: stretch;
+    justify-content: center;
+  }
+}
+
+/* Round progress bar: each segment is a button for that round */
+.gmini p {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--sp-1) var(--sp-3);
+  margin: 0 0 var(--sp-1);
+  text-transform: uppercase;
+}
+
+.gmini div {
+  display: flex;
+  gap: var(--sp-3);
+}
+
+.gmini div span {
+  flex: 1;
+  display: flex;
+  gap: var(--sp-1);
+}
+
+.app .gmini button {
+  flex: 1;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.gmini button::before {
+  content: '';
+  display: block;
+  height: 8px;
+  border-radius: var(--r-s);
+  background: var(--rule);
+}
+
+.gmini button:hover::before {
+  height: 12px;
+}
+
+.gmini button.now::before {
+  height: 12px;
+  background: var(--ink);
+}
+
+.gmini button.ok::before {
+  background: var(--ok);
+}
+
+.gmini button.bad::before {
+  background: var(--fill);
+}
+
+.app .gstep {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  margin: 0;
+  font: 600 var(--fs-l) var(--font-sans);
+  color: var(--ink);
+}
+
+.app .gstep b {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--fill);
+  color: var(--on-fill);
+  font: 600 var(--fs-s) var(--font-mono);
+}
+
+.app .gresult.ok .gstep b {
+  background: var(--ok);
+  color: var(--on);
+}
+
+@media (max-width: 1000px) {
+  .gwrap .gbot svg {
+    width: 64px;
+    height: 64px;
+  }
 }
 
 /* Connect Page & Modal */
@@ -1867,12 +2062,12 @@ main div > a {
   text-decoration: underline;
 }
 
-.app .doc a.back {
+.app a.back {
   color: var(--ink);
   text-decoration: none;
 }
 
-.app .doc a.back:hover {
+.app a.back:hover {
   color: var(--acc);
 }
 

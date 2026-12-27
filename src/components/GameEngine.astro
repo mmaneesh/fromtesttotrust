@@ -9,34 +9,34 @@ const { game } = Astro.props;
 ---
 
 <div class="gwrap gB" id="game-root">
-  <nav class="gprog" aria-label="Rounds">
-    {
-      game.groups.map((group) => (
-        <div>
-          <p class="m muted">{group.label}</p>
-          <div>
+  <nav class="gmini" aria-label="Rounds">
+    <p class="m">
+      <span class="acc" id="game-mini-level">
+        Level 1 · {game.groups[0].label}
+      </span>
+      <span class="muted" id="game-mini-round">
+        1 / {game.rounds.length}
+      </span>
+    </p>
+    <div>
+      {
+        game.groups.map((group) => (
+          <span>
             {group.indices.map((idx) => (
               <button
                 type="button"
-                class={`gdot${idx === 0 ? ' now' : ''}`}
+                class={idx === 0 ? 'now' : ''}
                 data-dot={idx}
                 aria-label={`Round ${idx + 1}: ${game.rounds[idx].title}`}
-              >
-                {idx + 1}
-              </button>
+              />
             ))}
-          </div>
-        </div>
-      ))
-    }
+          </span>
+        ))
+      }
+    </div>
   </nav>
 
   <div class="ground" id="game-stage"></div>
-
-  <div class="next">
-    <p class="m muted">NEXT GAMES</p>
-    <p>{game.nextGames.join(' · ')}</p>
-  </div>
 </div>
 
 <script is:inline define:vars={{ gameData: game }}>
@@ -80,25 +80,32 @@ const { game } = Astro.props;
 
     function updateDots() {
       dots.forEach((dot, idx) => {
-        dot.classList.remove('ok', 'bad', 'now');
-        if (isAnswered(idx)) {
-          dot.classList.add(isRight(idx) ? 'ok' : 'bad');
-        }
+        dot.className = isAnswered(idx) ? (isRight(idx) ? 'ok' : 'bad') : '';
         if (idx === current) {
           dot.classList.add('now');
+          dot.setAttribute('aria-current', 'step');
+        } else {
+          dot.removeAttribute('aria-current');
         }
       });
+      const level = gameData.groups.findIndex((g) =>
+        g.indices.includes(current),
+      );
+      document.getElementById('game-mini-level').textContent =
+        level === -1
+          ? `All ${gameData.groups.length} levels done`
+          : `Level ${level + 1} · ${gameData.groups[level].label}`;
+      document.getElementById('game-mini-round').textContent =
+        `${Math.min(current + 1, R.length)} / ${R.length}`;
     }
 
     function renderScore() {
       const allIdx = R.map((_, i) => i);
       const bad = allIdx.filter((i) => R[i].trust === false);
       const good = allIdx.filter((i) => R[i].trust === true);
-      const mean = allIdx.filter((i) => !!R[i].options);
 
       const c = bad.filter(isRight).length;
       const g = good.filter(isRight).length;
-      const m = mean.filter(isRight).length;
       const lastRound = R[R.length - 1];
       const bonusPoint =
         lastRound.bonus && bonusChoice === lastRound.bonus.correctIndex ? 1 : 0;
@@ -117,27 +124,46 @@ const { game } = Astro.props;
         }
       }
 
+      const groupRows = gameData.groups
+        .map((group) => {
+          const hasBonus =
+            lastRound.bonus && group.indices.includes(R.length - 1);
+          const got =
+            group.indices.filter(isRight).length + (hasBonus ? bonusPoint : 0);
+          const total = group.indices.length + (hasBonus ? 1 : 0);
+          return `<li><span>${group.label[0] + group.label.slice(1).toLowerCase()}</span><span>${got} of ${total}</span></li>`;
+        })
+        .join('');
+
       stage.innerHTML = `
         <div class="gend">
-          <p class="gscore">${score}<span> / ${maxScore}</span></p>
-          <h2>${rank.title}</h2>
-          <p>${rank.line}</p>
-          <div class="stats mid">
-            <div><strong>${c} of ${bad.length}</strong>wrong PASSes caught</div>
-            <div><strong>${g} of ${good.length}</strong>real PASSes trusted</div>
-            <div><strong>${m} of ${mean.length}</strong>meaning rounds cleared</div>
+          <div class="gend-cols">
+            <section class="gend-box">
+              <p class="m acc">YOUR SCORE</p>
+              <p class="gscore">${score}<span> / ${maxScore}</span></p>
+              <h2>${rank.title}</h2>
+              <p>${rank.line}</p>
+              <div class="row">
+                <button type="button" class="btn fill" id="game-share">${shared ? 'Result copied' : 'Copy my result'}</button>
+                <button type="button" class="btn" id="game-restart">Play again</button>
+              </div>
+            </section>
+            <section class="gend-box">
+              <p class="m muted">HOW YOU DID</p>
+              <ul class="gend-rows">${groupRows}</ul>
+            </section>
           </div>
-          <div class="row mid">
-            <button type="button" class="btn fill" id="game-share">${shared ? 'Result copied' : 'Copy my result to share'}</button>
-            <button type="button" class="btn" id="game-restart">Play again</button>
-          </div>
-          <div class="next">
-            <h2>${gameData.endCta.heading}</h2>
-            <p>${gameData.endCta.body}</p>
-            <p class="m">${gameData.endCta.command}</p>
-            <p><a href="${gameData.endCta.linkHref}" target="_blank" rel="noopener noreferrer">${gameData.endCta.linkLabel}</a></p>
-            <p class="muted">${gameData.endCta.footnote}</p>
-          </div>
+          <section class="gend-cta">
+            <div>
+              <h2>${gameData.endCta.heading}</h2>
+              <p class="muted">${gameData.endCta.body}</p>
+            </div>
+            <div>
+              <code>${gameData.endCta.command}</code>
+              <a href="${gameData.endCta.linkHref}" target="_blank" rel="noopener noreferrer">${gameData.endCta.linkLabel}</a>
+            </div>
+          </section>
+          <p class="gend-note muted">${gameData.endCta.footnote}</p>
         </div>
       `;
 
@@ -145,7 +171,7 @@ const { game } = Astro.props;
         try {
           navigator.clipboard
             .writeText(
-              `I scored ${score}/${maxScore} on “${gameData.title}” https://fromtesttotrust.com`,
+              `I scored ${score}/${maxScore} on “${gameData.title}” https://fromtesttotrust.com/games/trust-the-pass`,
             )
             .catch(() => {});
         } catch {
@@ -186,6 +212,7 @@ const { game } = Astro.props;
         .join('');
 
       let sideHtml = '';
+      let resultHtml = '';
       if (r.options) {
         if (!done) {
           const picks = r.options
@@ -227,9 +254,9 @@ const { game } = Astro.props;
           const headText = ok
             ? 'You got all four.'
             : `You got ${hits(current)} of ${r.options.length}. You need all four for the point.`;
-          sideHtml = `
-            <div class="gopts">${ansList}</div>
-            <div class="grev" role="status">
+          sideHtml = `<div class="gopts">${ansList}</div>`;
+          resultHtml = `
+            <div class="grev">
               <h3>${headText}</h3>
               <p>${r.explanation}</p>
               ${r.betterCheck ? `<p class="gbetter"><strong>A better check</strong>${r.betterCheck}</p>` : ''}
@@ -288,9 +315,9 @@ const { game } = Astro.props;
 
           const nextLabel =
             current === R.length - 1 ? 'See my score →' : 'Next one →';
-          sideHtml = `
-            ${checkHtml}
-            <div class="grev" role="status">
+          sideHtml = checkHtml;
+          resultHtml = `
+            <div class="grev">
               <h3>${headText}</h3>
               <p>${r.explanation}</p>
             </div>
@@ -301,9 +328,10 @@ const { game } = Astro.props;
       }
 
       stage.innerHTML = `
-        <p class="m acc c">${gameData.eyebrow} · ROUND ${current + 1} OF ${R.length} · ${r.levelName}</p>
+        <p class="m acc c">${gameData.eyebrow}</p>
         <div class="gsplit">
           <section>
+            <h2 class="gstep"><b>1</b>What happened</h2>
             <div class="gtop">
               <span class="gbot">${BOT_SVG}</span>
               <div>
@@ -314,17 +342,28 @@ const { game } = Astro.props;
             </div>
             <div class="glog${done ? ' done' : ''}">${msgsHtml}</div>
           </section>
-          <section class="gside">${sideHtml}</section>
+          <section class="gside">
+            <h2 class="gstep"><b>2</b>The test</h2>
+            ${sideHtml}
+          </section>
         </div>
+        ${
+          done
+            ? `<section class="gresult ${ok ? 'ok' : 'bad'}" role="status" aria-labelledby="game-result-label">
+                <h2 class="gstep" id="game-result-label"><b>3</b>Your result</h2>
+                ${resultHtml}
+              </section>`
+            : ''
+        }
       `;
 
       document.getElementById('game-trust')?.addEventListener('click', () => {
         answers[current] = true;
-        render();
+        showResult();
       });
       document.getElementById('game-doubt')?.addEventListener('click', () => {
         answers[current] = false;
-        render();
+        showResult();
       });
       document.querySelectorAll('[data-pick]').forEach((btn) => {
         btn.addEventListener('click', () => {
@@ -343,20 +382,33 @@ const { game } = Astro.props;
           if (selected.length === 0) return;
           answers[current] = [...selected];
           selected = [];
-          render();
+          showResult();
         });
       document.querySelectorAll('[data-bonus]').forEach((btn) => {
         btn.addEventListener('click', () => {
           if (bonusChoice !== undefined) return;
           bonusChoice = Number(btn.getAttribute('data-bonus'));
-          render();
+          showResult();
         });
       });
       document.getElementById('game-next')?.addEventListener('click', () => {
         current = current + 1;
         selected = [];
         render();
+        const top = document.getElementById('game-root');
+        if (top && top.getBoundingClientRect().top < 0)
+          scrollToEl(top, 'start');
       });
+    }
+
+    function scrollToEl(el, block) {
+      const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      el?.scrollIntoView({ block, behavior: calm ? 'auto' : 'smooth' });
+    }
+
+    function showResult() {
+      render();
+      scrollToEl(stage.querySelector('.gresult'), 'nearest');
     }
 
     function render() {

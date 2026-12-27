@@ -58,5 +58,4 @@ export interface GameDefinition {
     linkHref: string;
     footnote: string;
   };
-  nextGames: string[];
 }

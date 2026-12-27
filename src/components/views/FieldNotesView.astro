@@ -105,10 +105,17 @@ const chapterSubs = [
           </button>
         </div>
         <p class="game-result" id="teaser-result" role="status" hidden></p>
-        <a class="btn fill" id="teaser-next" href="/games?round=2" hidden>
+        <a
+          class="btn fill"
+          id="teaser-next"
+          href="/games/trust-the-pass?round=2"
+          hidden
+        >
           Play round 2 of 12 →
         </a>
-        <a class="game-all" id="teaser-all" href="/games">See all 12 rounds</a>
+        <a class="game-all" id="teaser-all" href="/games/trust-the-pass"
+          >See all 12 rounds</a
+        >
       </div>
     </div>
   </div>
@@ -116,6 +123,12 @@ const chapterSubs = [
   <figure>
     <img
       src="/images/maneesh-portrait.jpg"
+      srcset="
+        /images/maneesh-portrait-480.webp 480w,
+        /images/maneesh-portrait.webp     864w
+      "
+      sizes="(max-width: 700px) 100vw, 480px"
+      fetchpriority="high"
       alt="Maneesh Maddala, Principal SDET at Morningstar"
       width="800"
       height="1000"

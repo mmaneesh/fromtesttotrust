@@ -23,6 +23,7 @@ export const gameCatalog: GameListing[] = [
     title: 'Pack the Context',
     blurb: 'Limited room. Choose what the model gets to see.',
     topic: 'Context engineering',
+    href: '/games/pack-the-context',
   },
   {
     title: 'Build the Harness',

@@ -31,3 +31,20 @@ test('the games list links to both playable games', async () => {
   assert.match(catalog, /\/games\/trust-the-pass/);
   assert.match(catalog, /\/games\/fix-the-prompt/);
 });
+
+test('every Pack the Context round can be passed, and not by picking everything', async () => {
+  const source = await read('src/data/games/entries/pack-the-context.ts');
+  const rounds = source.split(/\n {4}title: '/).slice(1);
+  assert.equal(rounds.length, 9);
+
+  rounds.forEach((round, index) => {
+    const room = Number(round.match(/room: (\d+)/)[1]);
+    const pieces = [
+      ...round.matchAll(/\b(need|extra|harm)\([^\n]*, (\d+)\),/g),
+    ].map((m) => ({ kind: m[1], size: Number(m[2]) }));
+    const total = (list) => list.reduce((sum, p) => sum + p.size, 0);
+    assert.ok(pieces.length >= 4, `round ${index + 1} has pieces`);
+    assert.ok(total(pieces.filter((p) => p.kind === 'need')) <= room);
+    assert.ok(total(pieces) > room, `round ${index + 1} forces a choice`);
+  });
+});

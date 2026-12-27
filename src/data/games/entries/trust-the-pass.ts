@@ -414,10 +414,4 @@ export const game: GameDefinition = {
     footnote:
       'The two rounds marked “From a real test run” come from test runs of demo agents, shortened. The other rounds are made up.',
   },
-  nextGames: [
-    'Prompt engineering',
-    'Context engineering',
-    'Prompt caching',
-    'Harness engineering',
-  ],
 };

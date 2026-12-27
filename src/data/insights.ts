@@ -9,6 +9,8 @@ export interface InsightSection {
 export interface InsightEntry {
   id: string;
   title: string;
+  /** Shorter browser and search title, when the heading is long. */
+  seoTitle?: string;
   subtitle: string;
   organization: string;
   date: string;
@@ -255,6 +257,7 @@ expect(contact.fieldValues).toMatchObject({
   },
   {
     id: 'api-testing-earlier-problems',
+    seoTitle: 'API Testing: Finding Problems Earlier',
     title: 'What API Testing Taught Us About Finding Problems Earlier',
     subtitle:
       'Finding broken marketing-data contracts before they reach the browser',
@@ -337,6 +340,7 @@ test('rejects a gated-content submission without campaign source', async ({ requ
   },
   {
     id: 'everyday-ai-coding',
+    seoTitle: 'Everyday AI Coding for Testers',
     title: 'Everyday AI Coding: Skills & Plugins for Testers',
     subtitle: 'Practical skills and plugins for quality engineering work',
     organization: 'Ministry of Testing',
@@ -363,6 +367,7 @@ test('rejects a gated-content submission without campaign source', async ({ requ
   },
   {
     id: 'guardrails-and-evals',
+    seoTitle: 'Guardrails & Evals: Hard Constraints for AI',
     title: 'Guardrails & Evals: How to Build Hard Constraints for AI',
     subtitle: 'How to test whether constraints hold under pressure',
     organization: 'Ministry of Testing',

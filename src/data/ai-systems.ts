@@ -12,6 +12,8 @@ export type AISystemId =
 export interface AISystem {
   id: AISystemId;
   title: string;
+  /** Shorter browser and search title, when the heading is long. */
+  seoTitle?: string;
   subtitle: string;
   /** Plain "what it does" line shown on the AI Systems card (2-3 lines, present tense). */
   blurb: string;
@@ -90,7 +92,7 @@ export const aiSystems: AISystem[] = [
     tried:
       'My first draft was four skills that worked only in Claude. It brainstormed failures before looking at any output, asked several questions at once and ran each case once. I changed it to work across tools, read real outputs before writing rules, ask one question at a time and run each case three times.',
     repo: 'https://github.com/mmaneesh/EvalBase',
-    play: { href: '/games', label: 'Try the idea as a game' },
+    play: { href: '/games/trust-the-pass', label: 'Try the idea as a game' },
     architecture: [
       'A starter skill and five step skills guide you through it. You check one real output first, then can run a quick start with ten examples.',
       'The full path has eleven steps: gather examples, read the outputs, define good and bad, pick a grader for each rule, check any AI judge against your own labels, then run and report. Results are saved in your project, and your app code is not changed.',
@@ -111,6 +113,7 @@ export const aiSystems: AISystem[] = [
   },
   {
     id: 'litellm-gateway',
+    seoTitle: 'Dev Loop: Multi-Agent Delivery Platform',
     title: 'Dev Loop: A Sandboxed Multi-Agent Delivery Platform',
     subtitle:
       'From a Jira comment to an isolated agent that opens a pull request, with governed model access and agent-to-agent interop.',

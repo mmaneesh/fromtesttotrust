@@ -1,0 +1,29 @@
+---
+import SectionLayout from '../../layouts/SectionLayout.astro';
+import GameEngine from '../../components/GameEngine.astro';
+import { game } from '../../data/games/entries/trust-the-pass';
+import { siteOrigin } from '../../lib/seo';
+
+const description =
+  'A 12-round game about test checks that pass when they should fail. Spot the fake green and learn how to write better evals.';
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@type': 'LearningResource',
+  name: game.title,
+  description,
+  url: `${siteOrigin(Astro.site)}/games/trust-the-pass`,
+  learningResourceType: 'Game',
+  author: { '@type': 'Person', name: 'Maneesh Maddala' },
+};
+---
+
+<SectionLayout
+  title="Would you trust this PASS? | Maneesh Maddala"
+  description={description}
+  structuredData={structuredData}
+  mainClass="game"
+>
+  <h1 class="sr">{game.title}</h1>
+  <a class="back" href="/games">← All games</a>
+  <GameEngine game={game} />
+</SectionLayout>

@@ -1822,6 +1822,41 @@ mark {
   }
 }
 
+/* Fix the Prompt test cases */
+.gcases {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.gcases li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  padding: var(--sp-2) 0;
+  border-bottom: 1px solid var(--rule);
+  color: var(--ink);
+}
+
+.gcases b {
+  flex: none;
+  font: 600 var(--fs-xs) var(--font-mono);
+  color: var(--muted);
+}
+
+.gcases li.ok b {
+  color: var(--ok);
+}
+
+.gcases li.bad b {
+  color: var(--acc);
+}
+
+.app .gpick:disabled {
+  cursor: default;
+}
+
 /* Connect Page & Modal */
 .app .con-cols {
   display: grid;

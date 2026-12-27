@@ -1,0 +1,31 @@
+---
+interface Props {
+  groups: { label: string; indices: number[] }[];
+  titles: string[];
+}
+
+const { groups, titles } = Astro.props;
+---
+
+<nav class="gmini" aria-label="Rounds">
+  <p class="m">
+    <span class="acc" id="game-mini-level">Level 1 · {groups[0].label}</span>
+    <span class="muted" id="game-mini-round">1 / {titles.length}</span>
+  </p>
+  <div>
+    {
+      groups.map((group) => (
+        <span>
+          {group.indices.map((idx) => (
+            <button
+              type="button"
+              class={idx === 0 ? 'now' : ''}
+              data-dot={idx}
+              aria-label={`Round ${idx + 1}: ${titles[idx]}`}
+            />
+          ))}
+        </span>
+      ))
+    }
+  </div>
+</nav>

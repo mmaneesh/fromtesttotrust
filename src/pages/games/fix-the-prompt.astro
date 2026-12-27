@@ -1,0 +1,27 @@
+---
+import SectionLayout from '../../layouts/SectionLayout.astro';
+import PromptGame from '../../components/PromptGame.astro';
+import { promptGame } from '../../data/games/entries/fix-the-prompt';
+import { siteOrigin } from '../../lib/seo';
+
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@type': 'LearningResource',
+  name: promptGame.title,
+  description: promptGame.description,
+  url: `${siteOrigin(Astro.site)}/games/fix-the-prompt`,
+  learningResourceType: 'Game',
+  author: { '@type': 'Person', name: 'Maneesh Maddala' },
+};
+---
+
+<SectionLayout
+  title="Fix the Prompt | Maneesh Maddala"
+  description={promptGame.description}
+  structuredData={structuredData}
+  mainClass="game"
+>
+  <h1 class="sr">{promptGame.title}</h1>
+  <a class="back" href="/games">← All games</a>
+  <PromptGame />
+</SectionLayout>

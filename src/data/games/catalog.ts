@@ -17,6 +17,7 @@ export const gameCatalog: GameListing[] = [
     title: 'Fix the Prompt',
     blurb: 'One bad answer, three edits. Only one passes every case.',
     topic: 'Prompt engineering',
+    href: '/games/fix-the-prompt',
   },
   {
     title: 'Pack the Context',

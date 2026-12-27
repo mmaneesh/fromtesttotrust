@@ -1,4 +1,5 @@
 ---
+import GameProgress from './GameProgress.astro';
 import type { GameDefinition } from '../data/games/types';
 
 interface Props {
@@ -9,32 +10,10 @@ const { game } = Astro.props;
 ---
 
 <div class="gwrap gB" id="game-root">
-  <nav class="gmini" aria-label="Rounds">
-    <p class="m">
-      <span class="acc" id="game-mini-level">
-        Level 1 · {game.groups[0].label}
-      </span>
-      <span class="muted" id="game-mini-round">
-        1 / {game.rounds.length}
-      </span>
-    </p>
-    <div>
-      {
-        game.groups.map((group) => (
-          <span>
-            {group.indices.map((idx) => (
-              <button
-                type="button"
-                class={idx === 0 ? 'now' : ''}
-                data-dot={idx}
-                aria-label={`Round ${idx + 1}: ${game.rounds[idx].title}`}
-              />
-            ))}
-          </span>
-        ))
-      }
-    </div>
-  </nav>
+  <GameProgress
+    groups={game.groups}
+    titles={game.rounds.map((round) => round.title)}
+  />
 
   <div class="ground" id="game-stage"></div>
 </div>

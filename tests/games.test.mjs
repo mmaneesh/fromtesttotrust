@@ -1,0 +1,33 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import test from 'node:test';
+
+const root = new URL('../', import.meta.url);
+const read = (path) => readFile(new URL(path, root), 'utf8');
+
+test('every Fix the Prompt round has exactly one edit that passes all cases', async () => {
+  const source = await read('src/data/games/entries/fix-the-prompt.ts');
+  const rounds = source.split(/\n {4}title: '/).slice(1);
+  assert.equal(rounds.length, 12);
+
+  const casesPerLevel = [3, 4, 5, 5];
+  rounds.forEach((round, index) => {
+    const results = [...round.matchAll(/results: \[([TF, ]+)\]/g)].map((m) =>
+      m[1].split(',').map((value) => value.trim()),
+    );
+    const expected = casesPerLevel[Math.floor(index / 3)];
+    assert.equal(results.length, 3, `round ${index + 1} has three edits`);
+    results.forEach((row) => assert.equal(row.length, expected));
+    assert.equal(
+      results.filter((row) => row.every((value) => value === 'T')).length,
+      1,
+      `round ${index + 1} has one winner`,
+    );
+  });
+});
+
+test('the games list links to both playable games', async () => {
+  const catalog = await read('src/data/games/catalog.ts');
+  assert.match(catalog, /\/games\/trust-the-pass/);
+  assert.match(catalog, /\/games\/fix-the-prompt/);
+});

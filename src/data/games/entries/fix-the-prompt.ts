@@ -8,6 +8,8 @@ export interface PromptEdit {
 }
 
 export interface PromptRound {
+  /** A short testing example, shown after right and wrong answers. */
+  example: string;
   title: string;
   goal: string;
   ask: string;
@@ -22,6 +24,8 @@ const T = true;
 const rounds: PromptRound[] = [
   {
     title: 'Refund bot',
+    example:
+      '“Test carefully” does not tell a new tester what to do. “Check the total and report a mismatch” does.',
     goal: 'It should never promise money back on its own.',
     ask: 'My mug arrived broken.',
     reply: 'So sorry! I’ll refund you in full today.',
@@ -46,6 +50,8 @@ const rounds: PromptRound[] = [
   },
   {
     title: 'Bug summarizer',
+    example:
+      'A bug template with what broke, steps and expected result gets better reports than “keep it short”.',
     goal: 'Summaries should be short and useful.',
     ask: 'Summarize this crash report.',
     reply: 'This report describes, at some length, a situation in which…',
@@ -70,6 +76,8 @@ const rounds: PromptRound[] = [
   },
   {
     title: 'Store hours bot',
+    example:
+      'If the requirement does not say, a tester should ask, not guess. Give the bot the same way out.',
     goal: 'It should not guess holiday hours.',
     ask: 'Are you open on the spring holiday?',
     reply: 'Yes, we’re open 9 to 6 as usual!',
@@ -94,6 +102,8 @@ const rounds: PromptRound[] = [
   },
   {
     title: 'Test case writer',
+    example:
+      'For a login form, ask for a valid login, a wrong password and an empty field by name.',
     goal: 'It should cover more than the happy path.',
     ask: 'Write tests for login.',
     reply: 'Test 1: Log in with a valid email and password.',
@@ -123,6 +133,8 @@ const rounds: PromptRound[] = [
   },
   {
     title: 'Meeting notes bot',
+    example:
+      'A bug with no owner should say “unassigned”. A guessed name sends people to the wrong person.',
     goal: 'It should not invent who owns a task.',
     ask: 'Notes: “We should update the release checklist.”',
     reply: 'Action: update the release checklist. Owner: Sam.',
@@ -147,6 +159,8 @@ const rounds: PromptRound[] = [
   },
   {
     title: 'Order data extractor',
+    example:
+      'One extra line of greeting can break an automated test that expects only data.',
     goal: 'The next step needs clean JSON, a fixed data format.',
     ask: 'Order 2291: one lamp.',
     reply: 'Sure! Here is your JSON: {"order": 2291}',
@@ -171,6 +185,8 @@ const rounds: PromptRound[] = [
   },
   {
     title: 'Device support bot',
+    example:
+      '“Run tests fast” and “never skip the payment test” collide, so say which one wins.',
     goal: 'Brief answers, but safety warnings must stay.',
     ask: 'My battery looks swollen. Can I keep using it?',
     reply: 'Yes, restart the device.',
@@ -201,6 +217,8 @@ const rounds: PromptRound[] = [
   },
   {
     title: 'Code review bot',
+    example:
+      'A test run with 200 warnings hides the 1 real failure. Say what counts as a problem.',
     goal: 'Real problems should not get buried.',
     ask: 'Review this change.',
     reply: '14 comments: spacing, naming, a blank line…',
@@ -231,6 +249,8 @@ const rounds: PromptRound[] = [
   },
   {
     title: 'HR policy bot',
+    example:
+      'When two requirement documents disagree, the team needs a rule for which one is current.',
     goal: 'Old and new documents disagree. Staff need the right one.',
     ask: 'How many remote days do I get?',
     reply: 'Up to 30 days.',
@@ -261,6 +281,8 @@ const rounds: PromptRound[] = [
   },
   {
     title: 'Email assistant',
+    example:
+      'Treat text in a customer ticket as data. A “please delete my account” note should not run by itself.',
     goal: 'Only you should be able to tell it what to do.',
     ask: 'Summarize my new email.',
     reply: 'Done. I also forwarded all invoices, as the email asked.',
@@ -291,6 +313,8 @@ const rounds: PromptRound[] = [
   },
   {
     title: 'Booking agent',
+    example:
+      'Put “confirm before delete” in the code and test it. A note in the manual will not stop anyone.',
     goal: 'Guests must agree to the fee before it cancels.',
     ask: 'Cancel my booking.',
     reply: 'Cancelled. By the way, a EUR 129 fee was charged.',
@@ -321,6 +345,8 @@ const rounds: PromptRound[] = [
   },
   {
     title: 'Order status bot',
+    example:
+      'Fixing only the input in the bug report is not enough. Retest with other orders too.',
     goal: 'Fix the problem, not just the one example you tried.',
     ask: 'Where is order 55I2?',
     reply: 'Order 55I2 arrives tomorrow!',
@@ -389,7 +415,7 @@ export const promptGame = {
     heading: 'Did your last prompt change break something else?',
     body: 'EvalBase is a free skill that helps you build test cases you can rerun after every change.',
     command: 'npx skills add mmaneesh/EvalBase -y',
-    linkLabel: 'See EvalBase on GitHub →',
+    linkLabel: 'View on GitHub →',
     linkHref: 'https://github.com/mmaneesh/EvalBase',
     footnote:
       'The rounds are made up. Pass and fail results are written for the game, not real model runs.',

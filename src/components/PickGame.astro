@@ -1,5 +1,6 @@
 ---
 import GameProgress from './GameProgress.astro';
+import GameFx from './GameFx.astro';
 import type { PickGameData } from '../data/games/entries/pick-types';
 
 interface Props {
@@ -9,6 +10,7 @@ interface Props {
 const { game } = Astro.props;
 ---
 
+<GameFx />
 <div class="gwrap gB" id="game-root">
   <GameProgress
     groups={game.groups}
@@ -24,11 +26,13 @@ const { game } = Astro.props;
     if (!stage) return;
 
     const R = gameData.rounds;
+    const mix = () =>
+      R.forEach((r) => r.options && window.gameFx.shuffle(r.options));
+    mix();
     const many = gameData.mode === 'many';
     let current = 0;
     let picks = {};
     let sent = {};
-    let shared = false;
 
     const chosen = (i) => R[i].options.filter((_, k) => picks[i]?.includes(k));
     const missing = (i) =>
@@ -88,7 +92,7 @@ const { game } = Astro.props;
               <h2>${rank.title}</h2>
               <p>${rank.line}</p>
               <div class="row">
-                <button type="button" class="btn fill" id="game-share">${shared ? 'Result copied' : 'Copy my result'}</button>
+                ${window.gameFx.shareLink(gameData.slug)}
                 <button type="button" class="btn" id="game-restart">Play again</button>
               </div>
             </section>
@@ -97,6 +101,19 @@ const { game } = Astro.props;
               <ul class="gend-rows">${rows}</ul>
             </section>
           </div>
+          ${
+            gameData.project
+              ? `<section class="gtool">
+                  <div class="gtool-pitch">
+                    <h2>${gameData.project.heading}</h2>
+                    <p class="muted">${gameData.project.body}</p>
+                  </div>
+                  <div class="gtool-pitch">
+                    <a class="btn fill" href="${gameData.project.linkHref}" target="_blank" rel="noopener noreferrer">${gameData.project.linkLabel}</a>
+                  </div>
+                </section>`
+              : ''
+          }
           <section class="gend-cta">
             <div>
               <h2>Play the next game</h2>
@@ -110,24 +127,11 @@ const { game } = Astro.props;
         </div>
       `;
 
-      document.getElementById('game-share')?.addEventListener('click', () => {
-        try {
-          navigator.clipboard
-            .writeText(
-              `I scored ${score}/${R.length} on “${gameData.title}” https://fromtesttotrust.com/games/${gameData.slug}`,
-            )
-            .catch(() => {});
-        } catch {
-          // Ignore clipboard errors
-        }
-        shared = true;
-        renderScore();
-      });
       document.getElementById('game-restart')?.addEventListener('click', () => {
+        mix();
         current = 0;
         picks = {};
         sent = {};
-        shared = false;
         render();
       });
     }
@@ -149,10 +153,14 @@ const { game } = Astro.props;
             ? `<p><strong>Stops the job:</strong> ${names(bad)}</p>`
             : '',
           `<p>${r.why}</p>`,
+          r.example
+            ? `<p class="gbetter"><strong>In testing</strong>${r.example}</p>`
+            : '',
         ].join('');
       }
       const best = r.options.find((o) => o.kind === 'need');
-      return `<p>${r.why}</p>${ok ? '' : `<p class="gbetter"><strong>Best fit: ${best.text}</strong>${best.note}</p>`}`;
+      const mine = chosen(current)[0];
+      return `<p>${r.why}</p><p><strong>Your pick:</strong> ${mine.note}</p>${ok ? '' : `<p class="gbetter"><strong>Best fit: ${best.text}</strong>${best.note}</p>`}${r.example ? `<p class="gbetter"><strong>In testing</strong>${r.example}</p>` : ''}`;
     }
 
     function renderRound() {
@@ -218,6 +226,7 @@ const { game } = Astro.props;
             picks[current] = [k];
             sent[current] = true;
             render();
+            if (isRight(current)) window.gameFx.confetti();
             scrollToEl(stage.querySelector('.gresult'), 'nearest');
             return;
           }
@@ -234,11 +243,17 @@ const { game } = Astro.props;
       document.getElementById('game-send')?.addEventListener('click', () => {
         sent[current] = true;
         render();
+        if (isRight(current)) window.gameFx.confetti();
         scrollToEl(stage.querySelector('.gresult'), 'nearest');
       });
       document.getElementById('game-next')?.addEventListener('click', () => {
         current += 1;
         render();
+        if (
+          current >= R.length &&
+          R.filter((_, i) => isRight(i)).length >= R.length * 0.75
+        )
+          window.gameFx.confetti(true);
         const top = document.getElementById('game-root');
         if (top && top.getBoundingClientRect().top < 0)
           scrollToEl(top, 'start');

@@ -32,6 +32,8 @@ export interface GameRound {
   optionsPrompt?: string;
   options?: MeaningOption[];
   explanation: string;
+  /** A short testing example, shown after right and wrong answers. */
+  example: string;
   betterCheck?: string;
   bonus?: GameBonus;
 }

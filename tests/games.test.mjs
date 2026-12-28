@@ -77,3 +77,23 @@ test('every Skill, Sub-agent or Agent round has one best fit out of three', asyn
     assert.equal(kinds.filter((k) => k === 'need').length, 1);
   });
 });
+
+test('every game round has a testing example and results share to LinkedIn', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const pages = [
+    'trust-the-pass',
+    'fix-the-prompt',
+    'pack-the-context',
+    'skill-or-agent',
+    'build-the-harness',
+  ];
+  for (const slug of pages) {
+    const html = await readFile(
+      new URL(`../dist/games/${slug}/index.html`, import.meta.url),
+      'utf8',
+    );
+    assert.match(html, /"?example"?:/);
+    assert.match(html, /linkedin\.com\/sharing\/share-offsite/);
+    assert.doesNotMatch(html, /Copy my result/);
+  }
+});

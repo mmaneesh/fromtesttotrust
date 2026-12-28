@@ -8,6 +8,8 @@ export interface ContextPiece {
 }
 
 export interface ContextRound {
+  /** A short testing example, shown after right and wrong answers. */
+  example: string;
   title: string;
   scene: string;
   ask: string;
@@ -39,6 +41,8 @@ const harm = (name: string, size: number): ContextPiece => ({
 const rounds: ContextRound[] = [
   {
     title: 'Bug helper',
+    example:
+      'Attach the crash log and steps for this bug, not the whole month of project chat.',
     scene: 'A developer is chasing a crash that one customer reported.',
     blind:
       'Checkout crashes often come from a slow network. Ask them to try again.',
@@ -55,6 +59,8 @@ const rounds: ContextRound[] = [
   },
   {
     title: 'Test writer',
+    example:
+      'Give the new ticket plus two of your team’s test cases, so the style matches.',
     scene:
       'A tester needs tests for this week’s release, written the way their team writes them.',
     blind:
@@ -72,6 +78,8 @@ const rounds: ContextRound[] = [
   },
   {
     title: 'API helper',
+    example:
+      'If both the old and new login guides are attached, a tester may copy steps from each.',
     scene:
       'A new developer is making a first call to your API, which needs a login.',
     blind: 'Most APIs create a user with a POST to /users and a password.',
@@ -89,6 +97,8 @@ const rounds: ContextRound[] = [
   },
   {
     title: 'Policy bot',
+    example:
+      'Do not write test cases from a draft requirement. It can still change.',
     scene:
       'An employee is planning next week. The rules differ by team and location.',
     blind: 'Many companies allow two or three days a week.',
@@ -106,6 +116,8 @@ const rounds: ContextRound[] = [
   },
   {
     title: 'Long chat',
+    example:
+      'A bug handover needs a short summary and the latest findings, not all forty comments.',
     scene:
       'A customer asked for a refund on a damaged item. Forty messages later, they want the next step.',
     blind: 'Could you tell me what this is about?',
@@ -122,6 +134,8 @@ const rounds: ContextRound[] = [
   },
   {
     title: 'Contract question',
+    example:
+      'Read the requirement together with its change request, or you test the old rule.',
     scene: 'A manager needs an answer before a meeting with a supplier.',
     blind: 'Contracts can usually be ended with 30 days’ notice.',
     good: 'Yes, under the termination section, using the newer notice period from the signed change.',
@@ -137,6 +151,8 @@ const rounds: ContextRound[] = [
   },
   {
     title: 'Email assistant',
+    example:
+      'When testing a summarizer, add an email with hidden instructions and check they are ignored.',
     scene:
       'A support agent wants the whole complaint, including what is already on file, before replying.',
     blind: 'I can’t see the email, so I can’t summarize it.',
@@ -154,6 +170,8 @@ const rounds: ContextRound[] = [
   },
   {
     title: 'Support bot',
+    example:
+      'Use masked test data. A card number that is in a log can end up in a bug report.',
     scene: 'A worried customer sees two charges on their card.',
     blind: 'Banks sometimes show a pending charge twice. It should drop off.',
     good: 'You have two payments for one order. Under our duplicate charge rule, one will be returned.',
@@ -170,6 +188,7 @@ const rounds: ContextRound[] = [
   },
   {
     title: 'Release checker',
+    example: '“Looks fine to me” is not a test result. Attach today’s run.',
     scene: 'The team wants to ship on Friday afternoon.',
     blind: 'Releases are usually fine if testing is done.',
     good: 'Checked against the release rules using this build’s results and its open critical bugs.',

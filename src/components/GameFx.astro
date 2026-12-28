@@ -1,0 +1,86 @@
+---
+// Shared by all games: confetti for right answers and the LinkedIn share link.
+---
+
+<script is:inline>
+  window.gameFx = {
+    confetti(big) {
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const colors = ['--fill', '--ok', '--ink', '--fill', '--ok'];
+      document.querySelectorAll('.gconfetti').forEach((old) => old.remove());
+      const layer = document.createElement('div');
+      layer.className = 'gconfetti';
+      layer.setAttribute('aria-hidden', 'true');
+      layer.style.cssText =
+        'position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:50';
+      (document.querySelector('.app') || document.body).append(layer);
+      const count = big ? 260 : 150;
+      const life = big ? 2800 : 2000;
+      // Two cannons, one in each bottom corner, firing up and inwards.
+      for (let i = 0; i < count; i += 1) {
+        const side = i % 2 === 0 ? 1 : -1;
+        const round = i % 5 === 0;
+        const w = round ? 12 : 8 + Math.random() * 6;
+        const h = round ? 12 : 14 + Math.random() * 10;
+        const bit = document.createElement('i');
+        bit.style.cssText = `position:absolute;bottom:0;${side === 1 ? 'left' : 'right'}:-10px;width:${w}px;height:${h}px;border-radius:${round ? '50%' : '2px'};background:var(${colors[i % colors.length]})`;
+        layer.append(bit);
+        const x = side * Math.random() * innerWidth * 0.95;
+        const up = -innerHeight * (0.35 + Math.random() * 0.6);
+        const turn = Math.random() * 1440 - 720;
+        bit.animate(
+          [
+            {
+              transform: 'translate(0, 0) rotate(0deg)',
+              opacity: 1,
+              easing: 'cubic-bezier(0.15, 0.7, 0.4, 1)',
+            },
+            {
+              transform: `translate(${x * 0.75}px, ${up}px) rotate(${turn / 2}deg)`,
+              opacity: 1,
+              offset: 0.4,
+              easing: 'ease-in',
+            },
+            {
+              transform: `translate(${x}px, ${up * 0.25}px) rotate(${turn}deg)`,
+              opacity: 0,
+            },
+          ],
+          {
+            duration: life - Math.random() * 500,
+            fill: 'forwards',
+          },
+        );
+      }
+      const badge = document.createElement('b');
+      badge.textContent = big ? 'Brilliant!' : 'Correct!';
+      badge.style.cssText =
+        'position:absolute;left:50%;top:40%;translate:-50% -50%;white-space:nowrap;padding:var(--sp-4) var(--sp-7);border-radius:var(--r-xl);background:var(--ok);color:var(--on);font:600 var(--fs-2xl) var(--font-sans);box-shadow:0 8px 32px var(--veil)';
+      layer.append(badge);
+      badge.animate(
+        [
+          { transform: 'scale(0.3)', opacity: 0 },
+          { transform: 'scale(1.15)', opacity: 1, offset: 0.2 },
+          { transform: 'scale(1)', opacity: 1, offset: 0.3 },
+          { transform: 'scale(1)', opacity: 1, offset: 0.8 },
+          { transform: 'scale(0.9)', opacity: 0 },
+        ],
+        { duration: big ? 1800 : 1100, fill: 'forwards' },
+      );
+      setTimeout(() => layer.remove(), life);
+    },
+    // Reorders answer choices in place, so their position never gives them away.
+    shuffle(list) {
+      for (let i = list.length - 1; i > 0; i -= 1) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [list[i], list[j]] = [list[j], list[i]];
+      }
+    },
+    shareLink(slug) {
+      const url = encodeURIComponent(
+        `https://fromtesttotrust.com/games/${slug}`,
+      );
+      return `<a class="btn fill" href="https://www.linkedin.com/sharing/share-offsite/?url=${url}" target="_blank" rel="noopener noreferrer">Share on LinkedIn</a>`;
+    },
+  };
+</script>

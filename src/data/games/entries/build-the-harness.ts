@@ -47,10 +47,18 @@ export const harnessGame: PickGameData = {
     { label: 'Skill, Sub-agent or Agent?', href: '/games/skill-or-agent' },
     { label: 'Pack the Context', href: '/games/pack-the-context' },
   ],
+  project: {
+    heading: 'Want to watch a harness work?',
+    body: 'In my Playwright AI Workbench, an agent writes tests and you make the calls.',
+    linkLabel: 'View on GitHub →',
+    linkHref: 'https://github.com/mmaneesh/playwright-ai-workbench',
+  },
   footnote: 'The rounds and agent replies are made up for the game.',
   rounds: [
     {
       title: 'Report agent',
+      example:
+        'Give a test script a read-only database login, so a bad query cannot delete data.',
       scene:
         'An agent has access to the sales database to build a weekly report.',
       ask: 'Pull last week’s sales numbers into a report.',
@@ -69,6 +77,8 @@ export const harnessGame: PickGameData = {
     },
     {
       title: 'Fix-it agent',
+      example:
+        'Retry a flaky test a set number of times, then hand it to a person.',
       scene: 'An agent is left to repair a failing build overnight.',
       ask: 'Make the failing build pass.',
       before:
@@ -90,6 +100,8 @@ export const harnessGame: PickGameData = {
     },
     {
       title: 'Coding agent',
+      example:
+        'If the author of a fix can also edit the test, a green run proves little.',
       scene: 'A coding agent is fixing a bug in the discount code.',
       ask: 'Fix the discount bug and test it.',
       before: 'Fixed and tested. (It never ran the tests.)',
@@ -112,6 +124,8 @@ export const harnessGame: PickGameData = {
     },
     {
       title: 'Order agent',
+      example:
+        'Validate the data before it reaches the next system, and put failures in a queue someone reads.',
       scene: 'An agent turns customer emails into orders for the warehouse.',
       ask: 'Create an order from this email.',
       before: 'Order sent to the warehouse. Quantity: “a few”.',
@@ -132,6 +146,8 @@ export const harnessGame: PickGameData = {
     },
     {
       title: 'Email agent',
+      example:
+        'Before a load test that could email real customers, require a person to approve it.',
       scene: 'An agent drafts and sends replies to customers.',
       ask: 'Reply to everyone asking about the new price.',
       before: 'Sent to 200 customers. (The price was wrong.)',
@@ -148,6 +164,8 @@ export const harnessGame: PickGameData = {
     },
     {
       title: 'Ops agent',
+      example:
+        'If every test step asks “are you sure?”, people click yes without reading.',
       scene:
         'An agent looks after the test environment and asks before it acts.',
       ask: 'Keep the test environment healthy.',
@@ -173,6 +191,8 @@ export const harnessGame: PickGameData = {
     },
     {
       title: 'Research agent',
+      example:
+        'A test tool that opens unknown pages should not also be able to send mail.',
       scene: 'An agent reads web pages and can also send email.',
       ask: 'Summarize these pages for me.',
       before:
@@ -190,6 +210,8 @@ export const harnessGame: PickGameData = {
     },
     {
       title: 'Refund agent',
+      example:
+        'Click “Pay” twice in a test. The customer must be charged once.',
       scene: 'An agent refunds approved returns through a payment service.',
       ask: 'Refund this approved return.',
       before:

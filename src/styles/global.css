@@ -1665,6 +1665,59 @@ mark {
   }
 }
 
+/* Project card on a game's score screen */
+.gtool {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-7);
+  align-items: center;
+  background: var(--surf);
+  border: 1px solid var(--rule);
+  border-top: 3px solid var(--fill);
+  border-radius: var(--r-l);
+  padding: var(--sp-7);
+}
+
+.gtool-pitch,
+.gtool-term {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sp-4);
+}
+
+.gtool-term {
+  align-self: stretch;
+  justify-content: center;
+  background: var(--bg);
+  border: 1px solid var(--rule);
+  border-radius: var(--r-m);
+  padding: var(--sp-5);
+}
+
+.gtool-term code {
+  font: var(--fs-m) / var(--lh-body) var(--font-mono);
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.gtool-term code span {
+  color: var(--acc);
+}
+
+@media (max-width: 700px) {
+  .gtool {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--sp-5);
+    padding: var(--sp-5);
+  }
+
+  .app .gtool .btn {
+    align-self: stretch;
+    justify-content: center;
+  }
+}
+
 /* Games list */
 .app .glist {
   list-style: none;
@@ -2560,4 +2613,22 @@ main div > a {
   display: flex;
   width: 100%;
   margin-top: var(--sp-2);
+}
+
+/* Very narrow phones: keep the menu button on screen */
+@media (max-width: 359px) {
+  .app .top {
+    padding-left: var(--sp-2);
+    padding-right: var(--sp-2);
+    gap: var(--sp-2);
+  }
+
+  .app .top .actions {
+    gap: var(--sp-1);
+  }
+
+  .app .top .connect {
+    padding-left: var(--sp-3);
+    padding-right: var(--sp-3);
+  }
 }

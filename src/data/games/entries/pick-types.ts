@@ -11,6 +11,8 @@ export interface PickRound {
   ask: string;
   before: string;
   why: string;
+  /** A short testing example, shown after right and wrong answers. */
+  example: string;
   good?: string;
   /** Said when a needed safeguard is missing. */
   again?: string;
@@ -36,5 +38,12 @@ export interface PickGameData {
   ranks: { minScore: number; title: string; line: string }[];
   next: { label: string; href: string }[];
   footnote: string;
+  /** A real project to point to on the score screen. */
+  project?: {
+    heading: string;
+    body: string;
+    linkLabel: string;
+    linkHref: string;
+  };
   rounds: PickRound[];
 }

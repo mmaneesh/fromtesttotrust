@@ -1,5 +1,6 @@
 ---
 import GameProgress from './GameProgress.astro';
+import GameFx from './GameFx.astro';
 import type { GameDefinition } from '../data/games/types';
 
 interface Props {
@@ -9,6 +10,7 @@ interface Props {
 const { game } = Astro.props;
 ---
 
+<GameFx />
 <div class="gwrap gB" id="game-root">
   <GameProgress
     groups={game.groups}
@@ -34,11 +36,13 @@ const { game } = Astro.props;
     </svg>`;
 
     const R = gameData.rounds;
+    const mix = () =>
+      R.forEach((r) => r.options && window.gameFx.shuffle(r.options));
+    mix();
     let current = 0;
     let answers = {};
     let selected = [];
     let bonusChoice = undefined;
-    let shared = false;
 
     function isAnswered(i) {
       return answers[i] !== undefined;
@@ -123,7 +127,7 @@ const { game } = Astro.props;
               <h2>${rank.title}</h2>
               <p>${rank.line}</p>
               <div class="row">
-                <button type="button" class="btn fill" id="game-share">${shared ? 'Result copied' : 'Copy my result'}</button>
+                ${window.gameFx.shareLink('trust-the-pass')}
                 <button type="button" class="btn" id="game-restart">Play again</button>
               </div>
             </section>
@@ -132,40 +136,39 @@ const { game } = Astro.props;
               <ul class="gend-rows">${groupRows}</ul>
             </section>
           </div>
-          <section class="gend-cta">
-            <div>
-              <h2>${gameData.endCta.heading}</h2>
+          <section class="gtool" aria-labelledby="gtool-title">
+            <div class="gtool-pitch">
+              <h2 id="gtool-title">${gameData.endCta.heading}</h2>
               <p class="muted">${gameData.endCta.body}</p>
+              <a class="btn fill" href="${gameData.endCta.linkHref}" target="_blank" rel="noopener noreferrer">${gameData.endCta.linkLabel}</a>
             </div>
-            <div>
-              <code>${gameData.endCta.command}</code>
-              <a href="${gameData.endCta.linkHref}" target="_blank" rel="noopener noreferrer">${gameData.endCta.linkLabel}</a>
+            <div class="gtool-term">
+              <code><span aria-hidden="true">$ </span>${gameData.endCta.command}</code>
+              <button type="button" class="btn" id="game-copy-command">Copy command</button>
             </div>
           </section>
           <p class="gend-note muted">${gameData.endCta.footnote}</p>
         </div>
       `;
 
-      document.getElementById('game-share')?.addEventListener('click', () => {
-        try {
-          navigator.clipboard
-            .writeText(
-              `I scored ${score}/${maxScore} on “${gameData.title}” https://fromtesttotrust.com/games/trust-the-pass`,
-            )
-            .catch(() => {});
-        } catch {
-          // Ignore clipboard errors
-        }
-        shared = true;
-        renderScore();
-      });
+      document
+        .getElementById('game-copy-command')
+        ?.addEventListener('click', async (event) => {
+          const button = event.currentTarget;
+          try {
+            await navigator.clipboard.writeText(gameData.endCta.command);
+            button.textContent = 'Copied';
+          } catch {
+            button.textContent = 'Select the command to copy';
+          }
+        });
 
       document.getElementById('game-restart')?.addEventListener('click', () => {
+        mix();
         current = 0;
         answers = {};
         selected = [];
         bonusChoice = undefined;
-        shared = false;
         render();
       });
     }
@@ -239,6 +242,7 @@ const { game } = Astro.props;
               <h3>${headText}</h3>
               <p>${r.explanation}</p>
               ${r.betterCheck ? `<p class="gbetter"><strong>A better check</strong>${r.betterCheck}</p>` : ''}
+              ${r.example ? `<p class="gbetter"><strong>In testing</strong>${r.example}</p>` : ''}
             </div>
             <button type="button" class="btn fill gnext" id="game-next">Next one →</button>
           `;
@@ -299,6 +303,7 @@ const { game } = Astro.props;
             <div class="grev">
               <h3>${headText}</h3>
               <p>${r.explanation}</p>
+              ${r.example ? `<p class="gbetter"><strong>In testing</strong>${r.example}</p>` : ''}
             </div>
             ${bonusHtml}
             ${showNext ? `<button type="button" class="btn fill gnext" id="game-next">${nextLabel}</button>` : ''}
@@ -339,10 +344,12 @@ const { game } = Astro.props;
       document.getElementById('game-trust')?.addEventListener('click', () => {
         answers[current] = true;
         showResult();
+        if (isRight(current)) window.gameFx.confetti();
       });
       document.getElementById('game-doubt')?.addEventListener('click', () => {
         answers[current] = false;
         showResult();
+        if (isRight(current)) window.gameFx.confetti();
       });
       document.querySelectorAll('[data-pick]').forEach((btn) => {
         btn.addEventListener('click', () => {
@@ -362,18 +369,26 @@ const { game } = Astro.props;
           answers[current] = [...selected];
           selected = [];
           showResult();
+          if (isRight(current)) window.gameFx.confetti();
         });
       document.querySelectorAll('[data-bonus]').forEach((btn) => {
         btn.addEventListener('click', () => {
           if (bonusChoice !== undefined) return;
           bonusChoice = Number(btn.getAttribute('data-bonus'));
           showResult();
+          if (bonusChoice === R[current].bonus.correctIndex)
+            window.gameFx.confetti();
         });
       });
       document.getElementById('game-next')?.addEventListener('click', () => {
         current = current + 1;
         selected = [];
         render();
+        if (
+          current >= R.length &&
+          R.filter((_, i) => isRight(i)).length >= R.length * 0.75
+        )
+          window.gameFx.confetti(true);
         const top = document.getElementById('game-root');
         if (top && top.getBoundingClientRect().top < 0)
           scrollToEl(top, 'start');

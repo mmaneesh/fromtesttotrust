@@ -1,8 +1,10 @@
 ---
 import GameProgress from './GameProgress.astro';
+import GameFx from './GameFx.astro';
 import { promptGame } from '../data/games/entries/fix-the-prompt';
 ---
 
+<GameFx />
 <div class="gwrap gB" id="game-root">
   <GameProgress
     groups={promptGame.groups}
@@ -18,9 +20,11 @@ import { promptGame } from '../data/games/entries/fix-the-prompt';
     if (!stage) return;
 
     const R = gameData.rounds;
+    const mix = () =>
+      R.forEach((r) => r.edits && window.gameFx.shuffle(r.edits));
+    mix();
     let current = 0;
     let answers = {};
-    let shared = false;
 
     const passes = (edit) => edit.results.filter(Boolean).length;
     const isAnswered = (i) => answers[i] !== undefined;
@@ -73,7 +77,7 @@ import { promptGame } from '../data/games/entries/fix-the-prompt';
               <h2>${rank.title}</h2>
               <p>${rank.line}</p>
               <div class="row">
-                <button type="button" class="btn fill" id="game-share">${shared ? 'Result copied' : 'Copy my result'}</button>
+                ${window.gameFx.shareLink('fix-the-prompt')}
                 <button type="button" class="btn" id="game-restart">Play again</button>
               </div>
             </section>
@@ -96,23 +100,10 @@ import { promptGame } from '../data/games/entries/fix-the-prompt';
         </div>
       `;
 
-      document.getElementById('game-share')?.addEventListener('click', () => {
-        try {
-          navigator.clipboard
-            .writeText(
-              `I scored ${score}/${R.length} on “${gameData.title}” https://fromtesttotrust.com/games/fix-the-prompt`,
-            )
-            .catch(() => {});
-        } catch {
-          // Ignore clipboard errors
-        }
-        shared = true;
-        renderScore();
-      });
       document.getElementById('game-restart')?.addEventListener('click', () => {
+        mix();
         current = 0;
         answers = {};
-        shared = false;
         render();
       });
     }
@@ -157,6 +148,7 @@ import { promptGame } from '../data/games/entries/fix-the-prompt';
               <h3>${ok ? 'Fixed. Every case passes.' : `Not yet. ${passes(picked)} of ${r.cases.length} cases pass.`}</h3>
               <p>${picked.why}</p>
               ${ok ? '' : `<p class="gbetter"><strong>The edit that passes every case</strong>${winner.text} ${winner.why}</p>`}
+              ${r.example ? `<p class="gbetter"><strong>In testing</strong>${r.example}</p>` : ''}
             </div>
             <button type="button" class="btn fill gnext" id="game-next">${nextLabel}</button>
           </section>
@@ -193,12 +185,18 @@ import { promptGame } from '../data/games/entries/fix-the-prompt';
         btn.addEventListener('click', () => {
           answers[current] = Number(btn.getAttribute('data-edit'));
           render();
+          if (isRight(current)) window.gameFx.confetti();
           scrollToEl(stage.querySelector('.gresult'), 'nearest');
         });
       });
       document.getElementById('game-next')?.addEventListener('click', () => {
         current += 1;
         render();
+        if (
+          current >= R.length &&
+          R.filter((_, i) => isRight(i)).length >= R.length * 0.75
+        )
+          window.gameFx.confetti(true);
         const top = document.getElementById('game-root');
         if (top && top.getBoundingClientRect().top < 0)
           scrollToEl(top, 'start');

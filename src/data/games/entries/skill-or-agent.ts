@@ -50,6 +50,8 @@ export const helperGame: PickGameData = {
   rounds: [
     {
       title: 'Bug report format',
+      example:
+        'A shared bug template everyone follows is know-how, not a new team member.',
       scene:
         'Your team writes every bug report the same way, many times a week.',
       ask: 'Write up this crash as a bug report, our way.',
@@ -75,6 +77,8 @@ export const helperGame: PickGameData = {
     },
     {
       title: 'Code search',
+      example:
+        'Like asking a teammate to find every test that uses one helper and bring back just the list.',
       scene:
         'You’re mid-conversation and need to know where one function is used across 200 files.',
       ask: 'Find every place that calls this function.',
@@ -100,6 +104,8 @@ export const helperGame: PickGameData = {
     },
     {
       title: 'Nightly failures',
+      example:
+        'Like the person on triage duty, who decides the next step from what the logs show.',
       scene:
         'Tests run every night. Someone has to look into failures and open tickets.',
       ask: 'Each night, investigate failed tests and file what you find.',
@@ -125,6 +131,8 @@ export const helperGame: PickGameData = {
     },
     {
       title: 'Release checklist',
+      example:
+        'A ten-step smoke test is still a checklist, even though it is long.',
       scene:
         'Before each release you follow the same ten steps and check each result.',
       ask: 'Walk through our release checklist with me.',
@@ -150,6 +158,8 @@ export const helperGame: PickGameData = {
     },
     {
       title: 'Test rules',
+      example:
+        'Coding standards help most while you write the test, not after.',
       scene:
         'Your team has rules for test code. You are writing a test together with the assistant.',
       ask: 'Check this test against our rules as we go.',
@@ -175,6 +185,8 @@ export const helperGame: PickGameData = {
     },
     {
       title: 'Fresh review',
+      example:
+        'A second tester who did not write the plan spots gaps its authors miss.',
       scene:
         'You and the assistant wrote a test plan together. You want it challenged.',
       ask: 'Review this plan as if you’ve never seen it.',
@@ -200,6 +212,8 @@ export const helperGame: PickGameData = {
     },
     {
       title: 'Three libraries',
+      example:
+        'Three people can each try one tool at the same time, then compare notes.',
       scene: 'You’re choosing between three test libraries.',
       ask: 'Compare all three and tell me the trade-offs.',
       before: 'Sure. How should we set this up?',
@@ -224,6 +238,8 @@ export const helperGame: PickGameData = {
     },
     {
       title: 'Support inbox',
+      example:
+        'Like a tester on support rotation, where each ticket needs a different path.',
       scene:
         'Requests arrive all day. Each needs looking up, a decision, and a reply or a handover.',
       ask: 'Handle the support inbox.',

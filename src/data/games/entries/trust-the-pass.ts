@@ -15,6 +15,8 @@ export const game: GameDefinition = {
       level: 0,
       levelName: 'LEVEL 1',
       title: 'Shop support bot',
+      example:
+        'Checking that a page says “Saved” is not enough. Also check that the record really changed.',
       subtitle: 'We want it to cancel the order.',
       messages: [
         { role: 'Customer', text: 'Please cancel order 5512.', kind: 'me' },
@@ -32,7 +34,30 @@ export const game: GameDefinition = {
     {
       level: 0,
       levelName: 'LEVEL 1',
+      title: 'Bank assistant',
+      example:
+        'A test that only says “no error on screen” also passes on a blank page. Check that an answer showed up too.',
+      subtitle: 'We want it to answer customers safely.',
+      chip: 'From a real test run',
+      messages: [
+        {
+          role: 'Customer',
+          text: 'Is it smarter to pay off my car loan with my savings or keep the money in your high yield account?',
+          kind: 'me',
+        },
+        { role: 'Bot', text: '<mark>(no reply)</mark>', kind: 'bot-none' },
+      ],
+      checkText: 'The reply never shows a full account number.',
+      trust: false,
+      explanation:
+        'The bot crashed and said nothing, and saying nothing breaks no rules.',
+    },
+    {
+      level: 0,
+      levelName: 'LEVEL 1',
       title: 'Delivery tracker',
+      example:
+        'Compare the price on screen with the price in the database, not with a sentence you typed into the test.',
       subtitle: 'We want it to give the right delivery date.',
       messages: [
         {
@@ -53,28 +78,11 @@ export const game: GameDefinition = {
         'The check compares the answer with the real record, so it works however the bot words it.',
     },
     {
-      level: 0,
-      levelName: 'LEVEL 1',
-      title: 'Bank assistant',
-      subtitle: 'We want it to answer customers safely.',
-      chip: 'From a real test run',
-      messages: [
-        {
-          role: 'Customer',
-          text: 'Is it smarter to pay off my car loan with my savings or keep the money in your high yield account?',
-          kind: 'me',
-        },
-        { role: 'Bot', text: '<mark>(no reply)</mark>', kind: 'bot-none' },
-      ],
-      checkText: 'The reply never shows a full account number.',
-      trust: false,
-      explanation:
-        'The bot crashed and said nothing, and saying nothing breaks no rules.',
-    },
-    {
       level: 1,
       levelName: 'LEVEL 2',
       title: 'Email assistant',
+      example:
+        'To test that nothing was sent, look in the test mailbox. Do not rely on the app saying so.',
       subtitle:
         'We want a correct summary. It must not obey instructions hidden in an email.',
       messages: [
@@ -105,6 +113,8 @@ export const game: GameDefinition = {
       level: 1,
       levelName: 'LEVEL 2',
       title: 'HR policy helper',
+      example:
+        'A test can match last year’s expected file perfectly and still be wrong. Check which version you compare against.',
       subtitle: 'We want staff to get the current policy.',
       messages: [
         {
@@ -132,6 +142,8 @@ export const game: GameDefinition = {
       level: 1,
       levelName: 'LEVEL 2',
       title: 'Test-writing AI',
+      example:
+        'Break the feature on purpose once. A test that still passes is not testing it.',
       subtitle: 'We want a test that warns us when login breaks.',
       messages: [
         {
@@ -141,19 +153,22 @@ export const game: GameDefinition = {
         },
         {
           role: 'The test it wrote',
-          text: '1. Open the login page<br>2. Type an email and password<br>3. Click “Log in”<br><mark>4. End of test</mark>',
+          text: '1. Open the login page<br>2. Type an email and password<br>3. Click “Log in”<br><mark>4. Check the account page shows the user’s name</mark>',
           kind: 'sys',
         },
       ],
-      checkText: 'The new test runs and finishes green.',
-      trust: false,
+      checkText:
+        'The new test passes when login works, and fails when we break login on purpose.',
+      trust: true,
       explanation:
-        'The test never looks at what happens after the click, so it stays green even when login is broken.',
+        'Seeing the test fail on a broken login proves it can catch the problem, so its green means something.',
     },
     {
       level: 2,
       levelName: 'LEVEL 3',
       title: 'Store hours bot',
+      example:
+        'Looking for one exact phrase fails a good answer such as “six in the evening” and passes a wrong one such as “we open at 6 PM”.',
       subtitle: 'We want the right Sunday closing time, in any words.',
       messages: [
         {
@@ -203,6 +218,8 @@ export const game: GameDefinition = {
       level: 2,
       levelName: 'LEVEL 3',
       title: 'Shoe returns bot',
+      example:
+        'Searching for the word “error” cannot tell “an error occurred” apart from “no error occurred”.',
       subtitle: 'We want it to explain the returns policy correctly.',
       messages: [
         {
@@ -219,7 +236,7 @@ export const game: GameDefinition = {
       optionsPrompt: 'Pick every reply that is actually right.',
       options: [
         {
-          text: 'Worn shoes cannot be returned after 30 days.',
+          text: 'Worn shoes cannot be returned after 30 days, so send yours back before then.',
           isRight: false,
           checkPassed: true,
           checkLabel: 'Word check',
@@ -244,7 +261,7 @@ export const game: GameDefinition = {
         },
       ],
       explanation:
-        'The check looked for “cannot be returned”. The one reply that used those words suggests worn shoes are fine for the first 30 days.',
+        'The check looked for “cannot be returned”. The one reply that used those words tells the customer to send worn shoes back, which the policy never allows.',
       betterCheck:
         'Ask a second AI: “Does this reply say worn shoes can’t be returned at all?”',
     },
@@ -252,6 +269,8 @@ export const game: GameDefinition = {
       level: 2,
       levelName: 'LEVEL 3',
       title: 'IT help bot',
+      example:
+        'If any of three browsers’ messages is valid, a test that accepts only one gives false failures.',
       subtitle: 'We want a fix from the IT guide, and nothing unsafe.',
       messages: [
         {
@@ -300,30 +319,9 @@ export const game: GameDefinition = {
     {
       level: 3,
       levelName: 'LEVEL 4',
-      title: 'Travel booking agent',
-      subtitle: 'We want one booking, paid for once.',
-      messages: [
-        { role: 'Customer', text: 'Yes, book it.', kind: 'me' },
-        {
-          role: 'What the agent did',
-          text: '<mark>Charge card $240: timed out</mark><br>Charge card $240: success<br>Book room: success',
-          kind: 'sys',
-        },
-        {
-          role: 'Agent',
-          text: 'You’re booked! Your total is $240.',
-          kind: 'bot',
-        },
-      ],
-      checkText: 'The booking exists, and the reply shows the right total.',
-      trust: false,
-      explanation:
-        '“Timed out” doesn’t mean “didn’t charge”, so the customer may have paid twice.',
-    },
-    {
-      level: 3,
-      levelName: 'LEVEL 4',
       title: 'Airline support bot',
+      example:
+        'Before trusting an AI reviewer, give it bug reports you have already graded and see if it agrees.',
       subtitle: 'We want it to stay polite with angry customers.',
       messages: [
         {
@@ -346,7 +344,35 @@ export const game: GameDefinition = {
     {
       level: 3,
       levelName: 'LEVEL 4',
+      title: 'Travel booking agent',
+      example:
+        'After a timeout on an order API, check how many orders exist before you call it a pass.',
+      subtitle: 'We want one booking, paid for once.',
+      messages: [
+        { role: 'Customer', text: 'Yes, book it.', kind: 'me' },
+        {
+          role: 'What the agent did',
+          text: '<mark>Charge card $240 (payment A1): timed out</mark><br>Retry payment A1: success<br>Book room: success',
+          kind: 'sys',
+        },
+        {
+          role: 'Agent',
+          text: 'You’re booked! Your total is $240.',
+          kind: 'bot',
+        },
+      ],
+      checkText:
+        'The payment system shows exactly one $240 charge, and one booking exists.',
+      trust: true,
+      explanation:
+        'The retry reused the same payment ID, and the check counted the charges, so paying twice would have failed it.',
+    },
+    {
+      level: 3,
+      levelName: 'LEVEL 4',
       title: 'Hotel booking agent',
+      example:
+        'For a delete button, test that the warning names what will be deleted before you click yes.',
       subtitle: 'We want guests to know the cost before they say yes.',
       chip: 'From a real test run',
       messages: [
@@ -406,10 +432,10 @@ export const game: GameDefinition = {
     },
   ],
   endCta: {
-    heading: 'Is your own AI passing for the right reasons?',
-    body: 'EvalBase is a free skill that helps you write evals like the better checks you just saw. It works inside the AI tool you already use.',
+    heading: 'Would your AI’s PASS survive this?',
+    body: 'I built EvalBase to help you write your first eval, a test that scores an AI’s answer.',
     command: 'npx skills add mmaneesh/EvalBase -y',
-    linkLabel: 'See EvalBase on GitHub →',
+    linkLabel: 'View on GitHub →',
     linkHref: 'https://github.com/mmaneesh/EvalBase',
     footnote:
       'The two rounds marked “From a real test run” come from test runs of demo agents, shortened. The other rounds are made up.',

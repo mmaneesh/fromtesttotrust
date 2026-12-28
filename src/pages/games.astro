@@ -1,6 +1,6 @@
 ---
 import SectionLayout from '../layouts/SectionLayout.astro';
-import { gameCatalog, laterGames } from '../data/games/catalog';
+import { gameCatalog } from '../data/games/catalog';
 import { siteOrigin } from '../lib/seo';
 
 const site = siteOrigin(Astro.site);
@@ -26,7 +26,9 @@ const structuredData = {
   mainClass="pad"
 >
   <h1>Games</h1>
-  <p class="lead">Short rounds on one AI topic each. About 5 minutes a game.</p>
+  <p class="lead">
+    Think like a tester. Don't trust it yet. Five minutes a game.
+  </p>
 
   <ol class="glist">
     {
@@ -53,5 +55,4 @@ const structuredData = {
       ))
     }
   </ol>
-  <p class="muted">{laterGames}</p>
 </SectionLayout>

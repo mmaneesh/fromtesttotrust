@@ -38,6 +38,3 @@ export const gameCatalog: GameListing[] = [
     href: '/games/build-the-harness',
   },
 ];
-
-export const laterGames =
-  'Later: prompt caching (Hit or Miss), guardrails (Allow, Ask or Block), retrieval (Find the Source).';

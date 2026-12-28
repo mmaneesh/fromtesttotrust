@@ -2266,6 +2266,40 @@ main div > a {
   }
 }
 
+/* Games page hook: one underline that draws once */
+.hook {
+  margin: var(--sp-3) 0 var(--sp-2);
+  font-family: var(--font-editorial);
+  font-size: var(--fs-xl);
+  font-weight: 500;
+  line-height: var(--lh-tight);
+  color: var(--ink);
+}
+.hook em {
+  font-style: normal;
+  color: var(--acc);
+}
+.hook span {
+  background: linear-gradient(var(--fill), var(--fill)) left bottom / 100% 3px
+    no-repeat;
+  animation: underline 0.7s ease-out 0.3s backwards;
+}
+@media (min-width: 701px) {
+  .hook {
+    font-size: var(--fs-2xl);
+  }
+}
+@keyframes underline {
+  from {
+    background-size: 0 3px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hook span {
+    animation: none;
+  }
+}
+
 /* CSS Animations (respecting prefers-reduced-motion) */
 .pop {
   animation: pop 0.42s cubic-bezier(0.3, 1.4, 0.5, 1) both;
